@@ -1,28 +1,68 @@
-# שלב 1: ארכיטקטורה, הזרקת תלויות (DI Extensions), תפריט Flyout וציור צורות 2D בסיסיות
+# שלב 1: היכרות עם Canvas, ארכיטקטורת MVVM/DI, תפריט Flyout וציור צורות 2D בסיסיות
 
 > [!NOTE]
 > **Branch תואם בפרויקט:** `01-architecture-and-basic-shapes`
 >
-> **מטרת השלב:** להקים תשתית מקצועית ונקייה לאפליקציית `.NET MAUI` בעברית (RTL) המבוססת על **Vanilla C# MVVM**, **DI Container עם Extension Methods**, ניווט **Shell Flyout**, ולצייר לראשונה צורות דו-ממדיות (2D) על גבי `GraphicsView` באמצעות `IDrawable` ו-`ICanvas`.
+> **מטרת השלב:** להבין מאפס **מה זה Canvas ב-.NET MAUI ואיך עובדים איתו**, להכיר את כל המחלקות המעורבות ואת החלוקה ביניהן (מי אחראי על מה), להגדיר הזרקת תלויות (`DI`) עם Extension Methods ותפריט `Flyout`, ולצייר צורות 2D בסיסיות (`Rect`, `Ellipse`, `PathF`, `Line`, `Text`).
 
 ![מסך שלב 1 בפעולה על אמולטור Android — פלטת ים ותכלת (כפתור האיפוס נעול באמצעות CanExecute)](../Images/BasicShapes-live.png)
 
 ---
 
-## 1. איך זה יעזור לפרויקט האישי שלך?
+## 1. רגע לפני הקוד — מה זה Canvas ב-.NET MAUI ואיך עובדים איתו?
 
-לפני שכותבים שורת קוד אחת, כדאי להבין למה התשתית שנבנה בשלב הזה היא הבסיס לכל רעיון גרפי בפרויקט הבגרות:
-- **משחק 2D:** כל משחק בנוי מאותו עיקרון — ה-`ViewModel` וה-`Service` מחזיקים את המצב (מיקום שחקן, ניקוד, צבעים), וה-`IDrawable` רק **מצייר** אותם מחדש בכל פעם שקוראים ל-`Invalidate()`.
-- **חתימה דיגיטלית / לוח ציור:** נשתמש באותו `GraphicsView`, ב-`PathF`, בצבעי קו (`StrokeColor`) ובעובי קו (`StrokeSize`) שנלמד ממש עכשיו.
-- **גרפים ודשבורדים:** עמודות גרף, עיגולים ותוויות טקסט נבנים מאותן פקודות ציור (`FillRoundedRectangle`, `FillEllipse`, `DrawString`) וממערכת הצירים `RectF`.
+ב-XAML רגיל אנו שמים פקדים מוכנים (`Button`, `Label`, `Border`). אבל מה עושים כשרוצים לצייר **משחק דו-ממדי**, **חתימה דיגיטלית ביד חופשית**, **לוח איקס-עיגול** או **גרף עמודות מותאם אישית**? בשביל זה קיים מנגנון הגרפיקה המובנה של `.NET MAUI` (`Microsoft.Maui.Graphics`).
+
+כדי להבין "מי נגד מי", דמיינו **צייר שמצייר תמונה בתוך מסגרת על הקיר**:
+
+| מושג ב-.NET MAUI | דימוי מהעולם האמיתי | מה התפקיד שלו בפועל? |
+| :--- | :--- | :--- |
+| **`GraphicsView`** | **המסגרת על הקיר** (פקד XAML) | הפקד ששמים בתוך ה-XAML (כמו `Image` או `Label`). הוא תופס מקום על המסך, קולט מגע אצבע, ומחזיק הפניה ל"צייר" שלו (`Drawable`). |
+| **`IDrawable`** | **הצייר** (מחלקת C# שאנחנו כותבים) | מחלקה שמממשת את הפעולה `Draw(ICanvas canvas, RectF dirtyRect)`. היא יודעת **איך** לצייר צורות, אבל לא מנהלת לוגיקה עסקית או כפתורים. |
+| **`ICanvas`** | **בד הציור + המכחול** | הפרמטר `canvas` שמועבר אוטומטית לתוך `Draw`. עליו מפעילים פקודות ציור כמו `FillRectangle`, `DrawEllipse`, `DrawLine`, `DrawString`. |
+| **`RectF dirtyRect`** | **מידות הבד בפיקסלים** | מלבן המכיל את `Width` ו-`Height` של משטח הציור. כך נחשב מיקומים **באופן יחסי** לכל גודל מסך. |
+| **`Invalidate()`** | **"צייר, תצייר מחדש!"** | ה-`GraphicsView` לא מצייר מחדש מעצמו כשהנתונים ב-ViewModel משתנים. בכל פעם שצבע או עובי קו משתנים — קוראים ל-`ShapesCanvas.Invalidate()`, וזה מפעיל שוב את `Draw(...)`. |
+
+> [!TIP]
+> **איך הכול עובד יחד בזמן ריצה? (תזרים העבודה המלא)**
+> 1. המשתמש לוחץ על כפתור **"החלף פלטת צבעים"** ב-`BasicShapesPage.xaml`.
+> 2. הכפתור מפעיל את `NextPaletteCommand` בתוך `BasicShapesViewModel`.
+> 3. ה-`ViewModel` מעדכן את `SelectedPalette` ומרים אירוע בשם `RedrawRequested`.
+> 4. ה-Code-Behind (`BasicShapesPage.xaml.cs`) מאזין לאירוע וקורא ל-`ShapesCanvas.Invalidate()`.
+> 5. פקד ה-`GraphicsView` קורא אוטומטית ל-`BasicShapesDrawable.Draw(canvas, dirtyRect)`.
+> 6. ה-`Drawable` קורא את הצבעים החדשים מה-`ViewModel` ומצייר את כל הצורות מחדש על המסך!
 
 ---
 
-## 2. צעד 1 — יצירת מחלקת הבסיס `BaseViewModel`
+## 2. מפת המחלקות בשלב 1 — מי אחראי על מה?
+
+לפני שניגש לכתיבת הקבצים, זוהי תמונת המצב המלאה של כל המחלקות שנבנה בשלב הזה:
+
+| מחלקה / קובץ | שכבה (תיקייה) | מה היא מייצגת ולמה צריך אותה? | עם מי היא עובדת? |
+| :--- | :--- | :--- | :--- |
+| **`CanvasThemePalette`** | `Models/` | **ערכת צבעים אחת** (רקע, מילוי ראשי, מילוי משני, קו מתאר ורשת). במקום לכתוב קודי צבע קשיחים (`#2563EB`) בתוך הציור, אורזים אותם במודל מסודר שאפשר להחליף בלחיצת כפתור. | נוצרת ב-`ShapePaletteService` ונקראת ב-`BasicShapesDrawable`. |
+| **`IShapePaletteService` / `ShapePaletteService`** | `Services/` | **ספק הנתונים וחוקי הגבולות:** מחזיק את רשימת הפלטות הזמינות ואת הפעולה `ClampStrokeSize` המגבילה עובי קו לטווח `1..10`. | מוזרק ל-`BasicShapesViewModel` דרך DI. |
+| **`BaseViewModel`** | `ViewModels/` | מחלקת הבסיס המוכרת למימוש `INotifyPropertyChanged` (`Title`, `IsLoading`, `OnPropertyChanged`). | אב של כל ה-ViewModels באפליקציה. |
+| **`BasicShapesViewModel`** | `ViewModels/` | **מנהל מצב המסך:** שומר איזו פלטה נבחרה, האם הרשת/מילוי פעילים, מה עובי הקו, ואת הפקודות (`ICommand`). לא מכיר פקדי UI! | מקבל `IShapePaletteService`, משדר `RedrawRequested` לדף. |
+| **`BasicShapesDrawable`** | `Controls/` | **הצייר (`IDrawable`):** מממש את `Draw(ICanvas, RectF)` ומצייר רשת, מלבן מעוגל, עיגול, משולש וקו לפי הנתונים ב-ViewModel. | מחובר ל-`ShapesCanvas.Drawable` וקורא נתונים מ-`BasicShapesViewModel`. |
+| **`BasicShapesPage`** | `Views/` | **המסך ב-XAML + Code-Behind:** מציג את ה-`GraphicsView` והכפתורים, ומקשר בין `RedrawRequested` ל-`ShapesCanvas.Invalidate()`. | מקבל `BasicShapesViewModel` ב-DI. |
+| **`MauiBuilderExtensions`** | `Extensions/` | **מרכז רישום ה-DI:** פעולות הרחבה (`RegisterServices`, `RegisterViewModels`, `RegisterViews`) שמשאירות את `MauiProgram.cs` נקי. | נקרא מתוך `MauiProgram.cs`. |
+
+---
+
+## 3. איך התשתית הזו משרתת את הפרויקט האישי שלך?
+
+- **משחק 2D:** ה-`ViewModel`/`Service` שומרים את מיקומי השחקנים והניקוד, וה-`IDrawable` רק מצייר אותם מחדש בכל `Invalidate()`.
+- **חתימה דיגיטלית / לוח ציור:** מבוססים על אותו `GraphicsView`, `PathF`, `StrokeColor` ו-`StrokeSize`.
+- **גרפים ודשבורדים:** עמודות גרף ותוויות נבנים מאותן פקודות ציור (`FillRoundedRectangle`, `DrawString`) וממערכת הצירים `RectF`.
+
+---
+
+## 4. צעד 1 — מחלקת הבסיס `BaseViewModel` (תזכורת קצרה)
 
 **מיקום הקובץ:** `CanvasAndGraphicSample/ViewModels/BaseViewModel.cs`
 
-בפרויקט זה אנו עובדים בשיטת **Vanilla C# MVVM** — כלומר מממשים `INotifyPropertyChanged` ו-`ICommand` בצורה מפורשת ושקופה, כדי שתבינו בדיוק איך ה-`Binding` עובד מאחורי הקלעים (ותוכלו להסביר זאת בביטחון בבחינת הבגרות).
+כיוון שאנחנו כבר מכירים את תפקיד `BaseViewModel` (`INotifyPropertyChanged`, `Title`, `IsLoading` ו-`OnPropertyChanged`), ניצור אותו כבסיס אחיד לכל ארבעת השלבים בסדנה (בסגנון **Vanilla C# MVVM** ללא Source Generators):
 
 ```csharp
 using System.ComponentModel;
@@ -30,10 +70,6 @@ using System.Runtime.CompilerServices;
 
 namespace CanvasAndGraphicSample.ViewModels;
 
-/// <summary>
-/// מחלקת בסיס עבור כל ה-ViewModels באפליקציה.
-/// מממשת את INotifyPropertyChanged בצורה מפורשת (Vanilla C# MVVM).
-/// </summary>
 public abstract class BaseViewModel : INotifyPropertyChanged
 {
     private string _title = string.Empty;
@@ -44,53 +80,27 @@ public abstract class BaseViewModel : INotifyPropertyChanged
     public string Title
     {
         get => _title;
-        set
-        {
-            if (_title == value)
-                return;
-            _title = value;
-            OnPropertyChanged();
-        }
+        set { if (_title == value) return; _title = value; OnPropertyChanged(); }
     }
 
     public bool IsLoading
     {
         get => _isLoading;
-        set
-        {
-            if (_isLoading == value)
-                return;
-            _isLoading = value;
-            OnPropertyChanged();
-        }
+        set { if (_isLoading == value) return; _isLoading = value; OnPropertyChanged(); }
     }
 
     protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
-    {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-    }
+        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 }
 ```
 
-### טבלת תכונות ופעולות — `BaseViewModel`
-
-| שם | סוג | תפקיד והסבר |
-| :--- | :--- | :--- |
-| `PropertyChanged` | `event` | אירוע שפקדי ה-XAML מאזינים לו כדי להתעדכן אוטומטית כשהנתונים משתנים. |
-| `Title` | `string` | כותרת המסך הנוכחי (לשימוש ב-`Title="{Binding Title}"`). |
-| `IsLoading` | `bool` | מציין האם מתבצעת פעולה אסינכרונית (לחיבור ל-`ActivityIndicator` במקום `Page.IsBusy` המיושן). |
-| `OnPropertyChanged` | `method` | מפעילה את האירוע `PropertyChanged` עבור המאפיין שקרא לה. |
-
-> [!NOTE]
-> **הסבר מנגנון שפה — `[CallerMemberName]` ואופרטור `?.`:**
-> - התכונה `[CallerMemberName]` אומרת למהדר C# להשלים אוטומטית את שם המאפיין שקרא לפעולה (למשל `"Title"`), כך שאין צורך לכתוב מחרוזות ידניות שעלולות להכיל שגיאות כתיב.
-> - הסימן `?.` (`Null-Conditional Operator`) בביטוי `PropertyChanged?.Invoke(...)` בודק קודם האם יש בכלל מאזינים לאירוע (כלומר אינו `null`). אם אין מאזינים — הפקודה מדלגת בבטחה במקום לזרוק `NullReferenceException`.
-
 ---
 
-## 3. צעד 2 — מודל פלטת הצבעים (`CanvasThemePalette`) ושירות הצבעים (`IShapePaletteService`)
+## 5. צעד 2 — מודל פלטת הצבעים (`CanvasThemePalette`) ושירות הצבעים (`ShapePaletteService`)
 
-### א. המודל `Models/CanvasThemePalette.cs`
+### א. מה זה `CanvasThemePalette`? (`Models/CanvasThemePalette.cs`)
+
+כאשר מציירים על `Canvas`, לכל סצנה יש כמה צבעים שעובדים יחד (צבע רקע, צבע מילוי ראשי, צבע משני, צבע קו מתאר וצבע רשת). כדי שנוכל להחליף בין עיצובים שלמים ("ים ותכלת", "שקיעה חמה", "יער וטבע") בלחיצה אחת, אנו מגדירים מודל בשם `CanvasThemePalette` שאורז את כל 6 הערכים לאובייקט אחד:
 
 ```csharp
 using Microsoft.Maui.Graphics;
@@ -111,13 +121,12 @@ public record CanvasThemePalette(
 
 > [!IMPORTANT]
 > **שיקול עיצובי — למה בחרנו ב-`record` במקום ב-`class` רגילה?**
-> - `record` ב-C# הוא טיפוס ייעודי למחזיקי נתונים (Data Models) שנוצרים פעם אחת ואינם משתנים אחר כך (**Immutable**).
-> - היתרונות עבורנו:
->   1. **קוד תמציתי ונקי:** שורה אחת יוצרת אוטומטית בנאי (Constructor) ו-6 תכונות קריאה בלבד (`init`).
->   2. **השוואת ערכים (Value Equality):** שני מופעים של `record` עם אותם ערכים ייחשבו שווים (`==`), בניגוד ל-`class` שמשווה כתובות זיכרון.
->   3. **בטיחות:** אף מחלקה לא יכולה לשנות בטעות את צבע הרקע של הפלטה "ים ותכלת" באמצע הריצה.
+> - `record` ב-C# הוא טיפוס ייעודי למחזיקי נתונים (Data Models) שאינם משתנים לאחר יצירתם (**Immutable**).
+> - שורה אחת יוצרת אוטומטית בנאי ו-6 תכונות קריאה בלבד, נותנת השוואת ערכים אוטומטית (`==`), ומונעת שינוי אקראי של צבעי הפלטה בזמן ריצה.
 
-### ב. ממשק השירות `Services/IShapePaletteService.cs` ומימושו `Services/ShapePaletteService.cs`
+### ב. מה זה `IShapePaletteService` ו-`ShapePaletteService`? (`Services/`)
+
+כדי שה-`ViewModel` לא יכיל רשימות צבעים קשיחות בתוכו וכדי שנוכל לבדוק את לוגיקת הגבלת עובי הקו ב-`xunit.v3`, אנו מפרידים את אספקת הפלטות והגבולות לשירות ייעודי:
 
 ```csharp
 using CanvasAndGraphicSample.Models;
@@ -163,11 +172,7 @@ public class ShapePaletteService : IShapePaletteService
     }
 
     public IReadOnlyList<CanvasThemePalette> GetPalettes() => _palettes;
-
-    public float ClampStrokeSize(float requestedSize)
-    {
-        return Math.Clamp(requestedSize, MinStrokeSize, MaxStrokeSize);
-    }
+    public float ClampStrokeSize(float requestedSize) => Math.Clamp(requestedSize, MinStrokeSize, MaxStrokeSize);
 }
 ```
 
@@ -175,22 +180,21 @@ public class ShapePaletteService : IShapePaletteService
 
 | שם | סוג | תפקיד והסבר |
 | :--- | :--- | :--- |
-| `MinStrokeSize` / `MaxStrokeSize` | `float` | מגדירים את הטווח החוקי של עובי קו המתאר (1 עד 10 פיקסלים). |
-| `GetPalettes()` | `IReadOnlyList<CanvasThemePalette>` | מחזירה רשימת פלטות לקריאה בלבד כדי שה-ViewModel לא יוכל למחוק או להוסיף לה איברים. |
-| `ClampStrokeSize(float)` | `float` | מבטיחה באמצעות `Math.Clamp` שהערך תמיד יישאר בין המינימום למקסימום. |
+| `MinStrokeSize` / `MaxStrokeSize` | `float` | מגדירים את הטווח החוקי של עובי קו המתאר (`1` עד `10` פיקסלים). |
+| `GetPalettes()` | `IReadOnlyList<CanvasThemePalette>` | מחזירה רשימה לקריאה בלבד (מגנה מפני מחיקה/שינוי חיצוני). |
+| `ClampStrokeSize(float)` | `float` | מבטיחה באמצעות `Math.Clamp` שהערך תמיד יישאר בתחום המותר. |
 
 > [!NOTE]
-> **הסבר מנגנון שפה — תחביר אוספים `[...]` ו-`IReadOnlyList<T>`:**
-> - התחביר `[ item1, item2 ]` (Collection Expression ב-C# 12+) יוצר רשימה/מערך בצורה נקייה בלי לחזור על `new List<CanvasThemePalette> { ... }`.
-> - החזרת `IReadOnlyList<T>` במקום `List<T>` היא החלטה ארכיטקטונית המגנה על המידע (Encapsulation): הצרכן יכול לקרוא פריטים לפי אינדקס (`_palettes[0]`), אך אינו יכול לקרוא ל-`Clear()` או `Add()`.
+> **מנגנון שפה — תחביר אוספים `[...]` ו-`IReadOnlyList<T>`:**
+> התחביר `[ ... ]` (C# 12+) יוצר רשימה בצורה קצרה ונקייה, והחזרת `IReadOnlyList<T>` מבטיחה כימוס (Encapsulation): הצרכן יכול לקרוא פריטים, אך אינו יכול לבצע `Clear()` או `Add()`.
 
 ---
 
-## 4. צעד 3 — ה-ViewModel של המסך (`BasicShapesViewModel`)
+## 6. צעד 3 — ה-ViewModel של המסך (`BasicShapesViewModel`)
 
 **מיקום הקובץ:** `CanvasAndGraphicSample/ViewModels/BasicShapesViewModel.cs`
 
-נפרק את ה-ViewModel לשלושה תתי-בלוקים ברורים:
+**תפקיד המחלקה:** לשמור את כל מצב המסך (פלטה נבחרת, האם להציג רשת/מילוי, עובי קו) ולחשוף פקודות לכפתורים. חשוב לשים לב: ה-`ViewModel` **אינו מחזיק הפניה ל-`GraphicsView`** — במקום זאת הוא מרים את האירוע `RedrawRequested`, והדף אחראי לקרוא ל-`Invalidate()`.
 
 ### תת-בלוק 3.1: שדות, אירוע `RedrawRequested` ובנאי עם DI
 
@@ -210,7 +214,7 @@ public class BasicShapesViewModel : BaseViewModel
     private readonly Command _decreaseStrokeCommand;
     private readonly Command _resetCommand;
 
-    /// <summary>אירוע המבקש מהדף לקרוא ל-GraphicsView.Invalidate().</summary>
+    /// <summary>מודיע ל-View שיש להפעיל GraphicsView.Invalidate().</summary>
     public event EventHandler? RedrawRequested;
 
     public BasicShapesViewModel(IShapePaletteService paletteService)
@@ -231,10 +235,10 @@ public class BasicShapesViewModel : BaseViewModel
 ```
 
 > [!NOTE]
-> **הסבר מנגנון שפה — אופרטור `??` (Null-Coalescing) עם `throw`:**
-> השורה `paletteService ?? throw new ArgumentNullException(...)` בודקת: אם `paletteService` אינו `null` — שמור אותו בשדה; אחרת — זרוק מיד שגיאה ברורה עם שם הפרמטר (`nameof`). כך תופסים תקלת רישום DI כבר ברגע היצירה ולא מאוחר יותר.
+> **מנגנון שפה — אופרטור `??` עם `throw`:**
+> `paletteService ?? throw new ArgumentNullException(...)` בודק שהשירות אכן הוזרק מה-DI Container. אם שכחנו לרשום אותו, נקבל מיד שגיאה מדויקת עם שם הפרמטר.
 
-### תת-בלוק 3.2: תכונות מצב הציור (`ShowGrid`, `ShowFill`, `StrokeSize`, `SummaryText`)
+### תת-בלוק 3.2: תכונות המצב ורענון הפקודות (`OnVisualStateChanged`)
 
 ```csharp
     public CanvasThemePalette SelectedPalette => _palettes[_paletteIndex];
@@ -243,13 +247,7 @@ public class BasicShapesViewModel : BaseViewModel
     public bool ShowGrid
     {
         get => _showGrid;
-        set
-        {
-            if (_showGrid == value) return;
-            _showGrid = value;
-            OnPropertyChanged();
-            OnVisualStateChanged();
-        }
+        set { if (_showGrid == value) return; _showGrid = value; OnPropertyChanged(); OnVisualStateChanged(); }
     }
 
     public float StrokeSize
@@ -266,18 +264,6 @@ public class BasicShapesViewModel : BaseViewModel
         }
     }
 
-    public string StrokeSizeLabel => $"{StrokeSize:0} px";
-    public string SummaryText =>
-        $"פלטה: {SelectedPaletteName} | עובי קו: {StrokeSize:0}px | מילוי: {(ShowFill ? "פעיל" : "כבוי")} | רשת: {(ShowGrid ? "פעילה" : "כבויה")}";
-```
-
-> [!TIP]
-> **למה משווים `Math.Abs(_strokeSize - clamped) < 0.001f` במקום `==`?**
-> ב-C#, מספרים עשרוניים (`float`/`double`) עלולים לצבור סטיות דיוק זעירות בייצוג הבינארי. השוואה בעזרת הפרש קטן (`0.001f`) היא הרגל תכנותי נכון בגרפיקה ובמשחקים.
-
-### תת-בלוק 3.3: רענון פקודות (`ChangeCanExecute`) ובקשת ציור מחדש (`RedrawRequested`)
-
-```csharp
     private void OnVisualStateChanged()
     {
         OnPropertyChanged(nameof(SummaryText));
@@ -292,36 +278,36 @@ public class BasicShapesViewModel : BaseViewModel
 
 | שם | סוג | תפקיד והסבר |
 | :--- | :--- | :--- |
-| `SelectedPalette` | `CanvasThemePalette` | הפלטה הפעילה כרגע — ה-`IDrawable` קורא ממנה את הצבעים. |
-| `ShowGrid` / `ShowFill` | `bool` | שולטים בהצגת רשת הקואורדינטות ובמילוי הצורות; כל שינוי מעורר `RedrawRequested`. |
-| `StrokeSize` | `float` | עובי קו המתאר (1..10), מוגבל אוטומטית על ידי `ClampStrokeSize`. |
+| `SelectedPalette` | `CanvasThemePalette` | הפלטה הפעילה כרגע — ה-`BasicShapesDrawable` קורא ממנה את הצבעים. |
+| `ShowGrid` / `ShowFill` | `bool` | שולטים בהצגת הרשת ובמילוי הצורות; כל שינוי מעורר `RedrawRequested`. |
+| `StrokeSize` | `float` | עובי קו המתאר (`1..10`), מוגבל אוטומטית דרך `ClampStrokeSize`. |
 | `NextPaletteCommand` | `ICommand` | עובר לפלטה הבאה באופן מחזורי (`(_paletteIndex + 1) % _palettes.Count`). |
-| `IncreaseStrokeCommand` / `DecreaseStrokeCommand` | `ICommand` | מגדיל/מקטין עובי קו וננעל אוטומטית בגבול באמצעות `CanExecute`. |
-| `ResetCommand` | `ICommand` | מאפס לברירת מחדל; פעיל רק אם המשתמש ביצע שינוי כלשהו (`HasNonDefaultSettings`). |
-| `RedrawRequested` | `event` | מודיע ל-View שיש להפעיל `ShapesCanvas.Invalidate()` בלי לשבור את הפרדת ה-MVVM. |
+| `IncreaseStrokeCommand` / `DecreaseStrokeCommand` | `ICommand` | מגדיל/מקטין עובי קו וננעל בגבולות באמצעות `CanExecute`. |
+| `ResetCommand` | `ICommand` | מאפס לברירת מחדל; פעיל רק אם המשתמש שינה הגדרה כלשהי. |
+| `RedrawRequested` | `event` | גשר נקי ל-View לקריאה ל-`ShapesCanvas.Invalidate()`. |
 
 ---
 
-## 5. צעד 4 — מחלקת הציור `BasicShapesDrawable` (`IDrawable`)
+## 7. צעד 4 — מחלקת הציור `BasicShapesDrawable` (`IDrawable`)
 
 **מיקום הקובץ:** `CanvasAndGraphicSample/Controls/BasicShapesDrawable.cs`
 
-ב-`.NET MAUI`, כל ציור דו-ממדי על `GraphicsView` מתבצע במחלקה המממשת את הממשק `IDrawable` ובעלת פעולה אחת: `Draw(ICanvas canvas, RectF dirtyRect)`.
-- **`dirtyRect`** נותן לנו את רוחב וגובה משטח הציור בפועל (`dirtyRect.Width`, `dirtyRect.Height`), כך שהציור מתאים את עצמו אוטומטית לכל גודל מסך!
-- ראשית הצירים **`(0, 0)`** נמצאת בפינה **השמאלית העליונה**: ציר `X` גדל ימינה, וציר `Y` גדל **כלפי מטה**.
+**תפקיד המחלקה:** זהו "הצייר" שלנו! היא מממשת את `IDrawable` ומקבלת את `BasicShapesViewModel` בבנאי כדי לדעת **מה** לצייר (צבעים, עובי, רשת, מילוי). שימו לב למערכת הצירים של `ICanvas`:
+- הנקודה **`(0, 0)`** היא בפינה **השמאלית העליונה**.
+- ציר **`X`** גדל **ימינה**, וציר **`Y`** גדל **כלפי מטה**.
 
-### תת-בלוק 4.1: רקע, רשת ומלבן מעוגל + עיגול
+### תת-בלוק 4.1: רקע, רשת, מלבן מעוגל ועיגול
 
 ```csharp
 public void Draw(ICanvas canvas, RectF dirtyRect)
 {
     var palette = _viewModel.SelectedPalette;
 
-    // 1. מילוי רקע
+    // 1. צביעת רקע כל משטח הציור
     canvas.FillColor = palette.BackgroundColor;
     canvas.FillRectangle(dirtyRect);
 
-    // 2. רשת קואורדינטות אופציונלית
+    // 2. רשת קואורדינטות אופציונלית להמחשת ציר X וציר Y
     if (_viewModel.ShowGrid)
         DrawCoordinateGrid(canvas, dirtyRect, palette.GridColor, palette.StrokeColor);
 
@@ -343,7 +329,7 @@ public void Draw(ICanvas canvas, RectF dirtyRect)
     canvas.DrawRoundedRectangle(roundedRect, 16f);
 ```
 
-### תת-בלוק 4.2: משולש באמצעות `PathF` וקו ישר עם נקודות קצה
+### תת-בלוק 4.2: משולש עם `PathF` וקו ישר עם נקודות קצה
 
 ```csharp
     // 5. משולש בעזרת PathF (מסלול וקטורי חופשי)
@@ -367,24 +353,24 @@ public void Draw(ICanvas canvas, RectF dirtyRect)
     canvas.DrawLine(lineLeft + 10f, lineTop + rowHeight - 16f, lineLeft + colWidth - 10f, lineTop + 16f);
 ```
 
-### טבלת פעולות ציור עיקריות ב-`ICanvas`
+### טבלת פעולות ציור מרכזיות ב-`ICanvas`
 
-| פעולה ב-`ICanvas` | מה היא מציירת? | מתי משתמשים בה בפרויקטים? |
+| פעולה ב-`ICanvas` | מה היא מציירת? | דוגמת שימוש בפרויקט אישי |
 | :--- | :--- | :--- |
-| `FillRectangle` / `DrawRoundedRectangle` | מלבן מלא או מסגרת עם פינות מעוגלות | רקע מסך, כפתורים מותאמים, לבנים במשחק, עמודות בגרף |
-| `FillEllipse` / `FillCircle` | אליפסה או עיגול מלא | כדורים במשחק, שחקנים, נקודות קצה, גרף עוגה |
-| `PathF` (`MoveTo`, `LineTo`, `Close`) | מצולע או מסלול חופשי מכל מספר קודקודים | חתימה דיגיטלית, משולשים, חלליות, חצים |
-| `DrawLine` | קו ישר בין שתי נקודות `(x1,y1)` ל-`(x2,y2)` | רשת לוח משחק (איקס-עיגול), צירים בגרף |
-| `DrawString` | טקסט מיושר בתוך מלבן גבולות | כותרות, ניקוד על גבי משחק, תוויות צירים |
-| `SaveState()` / `RestoreState()` | שומר ומשחזר צבעים ועובי קו | מונע מפעולת עזר (כמו ציור רשת) "ללכלך" את הגדרות הצבע של שאר הציור |
+| `FillRectangle` / `DrawRoundedRectangle` | מלבן מלא או מסגרת מעוגלת | רקע, לבנים במשחק, עמודות בגרף |
+| `FillEllipse` / `FillCircle` | אליפסה או עיגול מלא | כדורים, שחקנים, גרף עוגה |
+| `PathF` (`MoveTo`, `LineTo`, `Close`) | מצולע או קו חופשי | חתימה דיגיטלית, משולשים, כוכבים, חלליות |
+| `DrawLine` | קו ישר בין שתי נקודות | רשת לוח משחק (איקס-עיגול), צירי גרף |
+| `DrawString` | טקסט בתוך מלבן גבולות | כותרות, ניקוד, תוויות צירים |
+| `SaveState()` / `RestoreState()` | שומר ומשחזר צבעים ועובי קו | מונע מפעולת עזר לשנות את הגדרות הצבע של שאר הציור |
 
 ---
 
-## 6. צעד 5 — דף התצוגה `BasicShapesPage.xaml` ו-Code-Behind
+## 8. צעד 5 — דף התצוגה `BasicShapesPage` וחיבור ה-`GraphicsView`
 
-**מיקום הקבצים:** `CanvasAndGraphicSample/Views/BasicShapesPage.xaml` ו-`BasicShapesPage.xaml.cs`
+**מיקום הקבצים:** `Views/BasicShapesPage.xaml` ו-`Views/BasicShapesPage.xaml.cs`
 
-### תת-בלוק 5.1: שלד הדף ופקד ה-`GraphicsView`
+### תת-בלוק 5.1: פקד ה-`GraphicsView` ב-XAML
 
 ```xml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
@@ -396,7 +382,6 @@ public void Draw(ICanvas canvas, RectF dirtyRect)
              Title="{Binding Title}">
 
     <Grid RowDefinitions="Auto,*,Auto" Padding="16" RowSpacing="12">
-        <!-- אזור הציור הדו-ממדי -->
         <Border Grid.Row="1" Stroke="{StaticResource Primary}"
                 StrokeThickness="2" StrokeShape="RoundRectangle 14" Padding="2">
             <GraphicsView x:Name="ShapesCanvas"
@@ -410,11 +395,10 @@ public void Draw(ICanvas canvas, RectF dirtyRect)
 ```
 
 > [!WARNING]
-> **מלכודת נפוצה באפליקציות עברית (RTL) ב-Android!**
-> כאשר הדף מוגדר כ-`FlowDirection="RightToLeft"`, מערכת Android עלולה **לשקף אופקית** גם את ה-`GraphicsView` — מה שיגרום לטקסט שמצויר עם `DrawString` להופיע בכתב ראי!
-> **הפתרון הקבוע:** תמיד הגדירו `FlowDirection="LeftToRight"` ישירות על פקד ה-`<GraphicsView>` כדי לשמור על מערכת צירים תקנית (`(0,0)` בפינה השמאלית העליונה) וטקסט קריא.
+> **מלכודת חשובה באפליקציות עברית (RTL) ב-Android!**
+> כשהדף מוגדר `FlowDirection="RightToLeft"`, מערכת Android עלולה לשקף אופקית את ה-`GraphicsView` ולצייר טקסט בכתב ראי! תמיד הגדירו `FlowDirection="LeftToRight"` ישירות על כל `<GraphicsView>`.
 
-### תת-בלוק 5.2: חיבור ה-`Drawable` והרשמה לאירוע ב-`BasicShapesPage.xaml.cs`
+### תת-בלוק 5.2: חיבור ה-`Drawable` והרשמה ל-`RedrawRequested` ב-Code-Behind
 
 ```csharp
 public partial class BasicShapesPage : ContentPage
@@ -446,23 +430,15 @@ public partial class BasicShapesPage : ContentPage
 }
 ```
 
-> [!TIP]
-> **למה נרשמים ב-`OnAppearing` ומסירים רישום (`-=`) ב-`OnDisappearing`?**
-> הסרת ההאזנה לאירוע כשהדף נסגר מונעת **דליפת זיכרון (Memory Leak)** — הרגל קריטי באפליקציות מובייל.
-
 ---
 
-## 7. צעד 6 — הזרקת תלויות באמצעות Extension Methods (`MauiBuilderExtensions`) וחיבור ב-`MauiProgram.cs`
+## 9. צעד 6 — הזרקת תלויות (`MauiBuilderExtensions`) ועדכון `MauiProgram.cs` ו-`AppShell.xaml`
 
 ### א. יצירת `Extensions/MauiBuilderExtensions.cs`
 
+כדי ש-`MauiProgram.cs` יישאר קצר וקריא גם כשהאפליקציה תגדל לעשרות מסכים, אנו כותבים **פעולות הרחבה (`Extension Methods`)** ל-`MauiAppBuilder`:
+
 ```csharp
-using CanvasAndGraphicSample.Services;
-using CanvasAndGraphicSample.ViewModels;
-using CanvasAndGraphicSample.Views;
-
-namespace CanvasAndGraphicSample.Extensions;
-
 public static class MauiBuilderExtensions
 {
     public static MauiAppBuilder RegisterServices(this MauiAppBuilder builder)
@@ -486,12 +462,10 @@ public static class MauiBuilderExtensions
 ```
 
 > [!NOTE]
-> **הסבר מנגנון שפה — `this MauiAppBuilder builder` (Extension Method) ו-`Singleton` מול `Transient`:**
-> - המילה `this` לפני הפרמטר הראשון במחלקה `static` הופכת את הפעולה ל**פעולת הרחבה**, כך שאפשר לקרוא לה בשרשרת ישירות על `builder` (`builder.RegisterServices().RegisterViewModels().RegisterViews()`).
-> - **`AddSingleton`:** יוצר מופע אחד משותף לכל חיי האפליקציה (מתאים לשירותים כמו `ShapePaletteService`).
-> - **`AddTransient`:** יוצר מופע חדש ונקי בכל פעם שמנווטים למסך (מתאים ל-Pages ו-ViewModels).
+> **מנגנון שפה — `this MauiAppBuilder` ו-`Singleton` מול `Transient`:**
+> המילה `this` לפני הפרמטר הראשון הופכת את הפעולה ל-Extension Method שניתן לשרשר (`builder.RegisterServices().RegisterViewModels().RegisterViews()`). `AddSingleton` יוצר מופע אחד משותף לשירות, בעוד `AddTransient` יוצר מופע חדש לכל פתיחת מסך.
 
-### ב. עדכון קובץ קיים: `MauiProgram.cs` (השורות החדשות מודגשות בירוק)
+### ב. תוספת לקובץ הקיים `MauiProgram.cs` (השורות החדשות מודגשות בירוק)
 
 ```csharp
 #if DEBUG && (ANDROID || IOS || MACCATALYST || WINDOWS)
@@ -523,9 +497,7 @@ public static class MauiProgram
 }
 ```
 
----
-
-## 8. צעד 7 — הוספת תפריט צד (`FlyoutItem`) בקובץ הקיים `AppShell.xaml`
+### ג. תוספת לקובץ הקיים `AppShell.xaml`
 
 ```xml
 <Shell
@@ -538,24 +510,21 @@ public static class MauiProgram
     Title="סדנת Canvas וגרפיקה"> <!-- [+] -->
 
     <FlyoutItem Title="שלב 1: צורות בסיסיות" Route="BasicShapesFlyout"> <!-- [+] -->
-        <ShellContent <!-- [+] -->
-            Title="צורות בסיסיות" <!-- [+] -->
-            ContentTemplate="{DataTemplate views:BasicShapesPage}" <!-- [+] -->
-            Route="BasicShapesPage" /> <!-- [+] -->
+        <ShellContent Title="צורות בסיסיות" <!-- [+] -->
+                      ContentTemplate="{DataTemplate views:BasicShapesPage}" <!-- [+] -->
+                      Route="BasicShapesPage" /> <!-- [+] -->
     </FlyoutItem> <!-- [+] -->
 </Shell>
 ```
 
 ---
 
-## 9. תוצאה חיה ובדיקות אימות (`xunit.v3` + אמולטור Android)
+## 10. תוצאה חיה ובדיקות יחידה (`BasicShapesTests.cs`)
 
-לאחר לחיצה על **"החלף פלטת צבעים"**, ה-ViewModel עובר לפלטה "שקיעה חמה", מפעיל את `RedrawRequested` (ה-Canvas נצבע מחדש), וכפתור **"איפוס ברירת מחדל"** הופך לפעיל אוטומטית בזכות `ResetCommand.ChangeCanExecute()`:
+לאחר לחיצה על **"החלף פלטת צבעים"**, ה-ViewModel עובר לפלטה "שקיעה חמה", ה-Canvas מצויר מחדש, וכפתור האיפוס נפתח אוטומטית בזכות `CanExecute`:
 
 ![מסך שלב 1 לאחר החלפת פלטת הצבעים ל"שקיעה חמה" — כפתור האיפוס זמין כעת](../Images/BasicShapes-palette2-live.png)
 
-### בדיקות יחידה שבוצעו (`BasicShapesTests.cs`)
-- `ShapePaletteService_ClampStrokeSize_ClampsToAllowedBounds`: מוודאת שהעובי תמיד תחום בין `1` ל-`10`.
-- `BasicShapesViewModel_InitialState_HasDefaultValuesAndResetDisabled`: מוודאת שברירת המחדל תקינה וש-`ResetCommand.CanExecute(null)` מחזיר `false`.
-- `IncreaseStrokeCommand_AtMaxStrokeSize_CannotExecute` ו-`DecreaseStrokeCommand_AtMinStrokeSize_CannotExecute`: מוודאות נעילת כפתורים בקצוות.
+- `ShapePaletteService_ClampStrokeSize_ClampsToAllowedBounds`: מוודאת שהעובי תחום בין `1` ל-`10`.
+- `BasicShapesViewModel_InitialState_HasDefaultValuesAndResetDisabled`: מוודאת ברירת מחדל ונעילת כפתור איפוס.
 - `NextPaletteCommand_CyclesThroughPalettesAndRequestsRedraw`: מוודאת החלפת פלטה והרמת `RedrawRequested`.

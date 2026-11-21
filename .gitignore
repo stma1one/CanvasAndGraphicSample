@@ -1,0 +1,25 @@
+# .NET / Visual Studio / MAUI build outputs
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+*.trx
+*.coverage
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Derived temporary HTML artifacts (keep PDFs and validation JSON)
+Docs/*.html
+Docs/Assignments/*.html
+Learning/MAUI-Learning-Book.html

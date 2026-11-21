@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="CanvasAndGraphicSample.Tests/CanvasAndGraphicSample.Tests.csproj" />
+  <Project Path="CanvasAndGraphicSample/CanvasAndGraphicSample.csproj" />
+</Solution>

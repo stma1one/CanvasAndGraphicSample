@@ -3,32 +3,52 @@
 > [!NOTE]
 > **Branch תואם בפרויקט:** `02-touch-drawing-and-signature` (מצטבר על גבי שלב 1)
 >
-> **מטרת השלב:** להפוך את ה-`GraphicsView` ממשטח תצוגה סטטי למשטח **אינטראקטיבי** המגיב למגע אצבע (`StartInteraction`, `DragInteraction`, `EndInteraction`), לאסוף משיכות עט (`DrawingStroke`), לאמת חתימה דיגיטלית לפי מספר נקודות ומלבן תוחם (`RectF`), ולייצא אותה כקובץ וקטורי (`SVG`).
+> **מטרת השלב:** להפוך את ה-`GraphicsView` ממשטח תצוגה סטטי ל**לוח מגע אינטראקטיבי** שקולט גרירת אצבע בזמן אמת, שומר משיכות עט, מאמת חתימה דיגיטלית ומייצא אותה לקובץ וקטורי (`SVG`).
 
 ![מסך החתימה הדיגיטלית לפני חתימה — כפתורי בטל קו, נקה ושמור נעולים באמצעות CanExecute](../Images/Signature-live.png)
 
 ---
 
-## 1. איך זה יעזור לפרויקט האישי שלך?
+## 1. מי נגד מי בשלב 2? איך מגע אצבע הופך לחתימה על המסך?
 
-- **חתימה דיגיטלית (אישור משלוח, טופס רפואי, חוזה, אישור הורים):** המודל `DrawingStroke` והשירות `SignatureService` מוכנים כמעט כפי שהם לשילוב בכל אפליקציית עסקים או ניהול.
-- **אפליקציית ציור / מחברת חכמה:** אותו מנגנון `PathF` + בחירת צבע ועובי + `Undo` הוא הבסיס ללוח מחיק דיגיטלי.
-- **משחקי מגע (גרירת אובייקט / חיתוך כמו Fruit Ninja):** האירועים `StartInteraction` ו-`DragInteraction` מספקים את קואורדינטות האצבע (`PointF`) בזמן אמת — בדיוק מה שצריך לשליטה בשחקן (ונשתמש בזה גם בשלב 3!).
+בשלב 1 ציירנו צורות קבועות. בשלב 2 המשתמש **מצייר בעצמו באצבע**. פקד ה-`GraphicsView` מספק לנו שלושה אירועי מגע מובנים:
+1. **`StartInteraction`** — מופעל ברגע שהאצבע **נוגעת** במסך (מתחילים משיכת עט חדשה).
+2. **`DragInteraction`** — מופעל עשרות פעמים בשנייה בזמן שהאצבע **נגררת** על המסך (מוסיפים עוד ועוד נקודות `PointF` למשיכה הפעילה).
+3. **`EndInteraction`** — מופעל ברגע שהאצבע **מתרוממת** מהמסך (מסיימים את המשיכה ומפעילים אימות לחתימה).
+
+### מפת המחלקות החדשות בשלב 2 — מי אחראי על מה?
+
+| מחלקה / קובץ | שכבה (תיקייה) | מה היא מייצגת ולמה צריך אותה? | עם מי היא עובדת? |
+| :--- | :--- | :--- | :--- |
+| **`DrawingStroke`** | `Models/` | **משיכת עט רציפה אחת** (מנגיעה ועד הרמת אצבע). שומרת את רשימת הנקודות (`List<PointF>`), הצבע והעובי שנבחרו בזמן הציור — כדי ששינוי צבע בהמשך לא יצבע קווים שכבר צוירו! | נוצרת ומנוהלת ב-`SignatureViewModel`, מצוירת ב-`SignatureDrawable`. |
+| **`SignatureValidationResult`** | `Models/` | **דוח בדיקת תקינות (`record`)**: האם החתימה תקינה (`IsValid`), הודעה למשתמש, מספר נקודות ומלבן תוחם (`BoundingBox`). | מוחזרת מ-`SignatureService.ValidateSignature`. |
+| **`ISignatureService` / `SignatureService`** | `Services/` | **מנוע האימות והייצוא:** בודק שהחתימה אינה סתם נקודה קצרה, מחשב מלבן תוחם (`RectF`), וממיר את המשיכות לקובץ `SVG` לשמירה. | מוזרק ל-`SignatureViewModel` דרך DI. |
+| **`SignatureViewModel`** | `ViewModels/` | **מנהל מצב לוח החתימה:** מחזיק את אוסף המשיכות (`Strokes`), צבע/עובי עט, שם החותם, ופקודות `Undo` / `Clear` / `Save` עם `CanExecute`. | מקבל נקודות `PointF` מהדף ומבקש `RedrawRequested`. |
+| **`SignatureDrawable`** | `Controls/` | **הצייר (`IDrawable`):** מצייר רקע לבן, קו חתימה מקווקו, ואז עובר בלולאה על כל `DrawingStroke` ומצייר אותו כ-`PathF` חלק. | מחובר ל-`SignatureCanvas.Drawable`. |
+| **`SignaturePage`** | `Views/` | **המסך:** מאזין ל-`StartInteraction`/`DragInteraction`/`EndInteraction` ומעביר רק `PointF` טהור אל ה-ViewModel. | מקבל `SignatureViewModel` ב-DI. |
+
+> [!TIP]
+> **תזרים עבודה מלא בזמן גרירת אצבע:**
+> 1. המשתמש מניח אצבע על `SignatureCanvas` -> מופעל `OnStartInteraction` ב-`SignaturePage.xaml.cs`.
+> 2. הדף שולח את קואורדינטת האצבע `e.Touches[0]` (`PointF`) אל `_viewModel.BeginStroke(point)`.
+> 3. ה-`ViewModel` יוצר אובייקט `DrawingStroke` חדש, מוסיף אותו לרשימת `_strokes`, ומרים `RedrawRequested`.
+> 4. הדף קורא ל-`SignatureCanvas.Invalidate()` -> `SignatureDrawable.Draw` מצייר מחדש את כל המשיכות!
+> 5. בזמן הגרירה (`OnDragInteraction`) אותו מעגל חוזר בכל תזוזה של האצבע, עד להרמת האצבע (`OnEndInteraction`) שבה `SignatureService.ValidateSignature` בודק אם החתימה תקינה.
 
 ---
 
 ## 2. צעד 1 — יצירת המודלים `DrawingStroke` ו-`SignatureValidationResult`
 
-### א. `Models/DrawingStroke.cs` — ייצוג משיכת עט אחת
+### א. מה זה `DrawingStroke`? (`Models/DrawingStroke.cs`)
+
+למה לא שומרים את כל הנקודות של המסך ברשימה אחת גדולה `List<PointF>`?
+כי אם המשתמש מרים את האצבע ומתחיל אות חדשה, רשימה אחת הייתה **מחברת בקו ישר** בין סוף האות הראשונה לתחילת האות השנייה! לכן כל משיכת אצבע מקבלת אובייקט `DrawingStroke` משלה עם הצבע והעובי שלה:
 
 ```csharp
 using Microsoft.Maui.Graphics;
 
 namespace CanvasAndGraphicSample.Models;
 
-/// <summary>
-/// מייצגת משיכת מכחול / עט רציפה אחת על גבי ה-Canvas (מרגע נגיעה ועד הרמת האצבע).
-/// </summary>
 public class DrawingStroke
 {
     private const float MinPointDistance = 1.5f;
@@ -69,14 +89,14 @@ public class DrawingStroke
 
 | שם | סוג | תפקיד והסבר |
 | :--- | :--- | :--- |
-| `StrokeColor` / `StrokeSize` | `Color` / `float` | שומרים את הצבע והעובי שנבחרו בזמן תחילת המשיכה (כך שינוי צבע בהמשך לא יצבע מחדש קווים ישנים!). |
-| `Points` | `IReadOnlyList<PointF>` | אוסף נקודות המשיכה לקריאה בלבד. |
-| `TryAddPoint(PointF)` | `bool` | מוסיפה נקודה רק אם האצבע זזה לפחות `1.5` פיקסלים מהנקודה האחרונה — חוסך זיכרון ומאיץ את הציור. |
+| `StrokeColor` / `StrokeSize` | `Color` / `float` | נשמרים בזמן יצירת המשיכה כך ששינוי צבע בהמשך משפיע רק על קווים חדשים. |
+| `Points` | `IReadOnlyList<PointF>` | אוסף הנקודות המרכיבות את הקו (לקריאה בלבד). |
+| `TryAddPoint(PointF)` | `bool` | מסננת נקודות שצמודות מדי (פחות מ-`1.5px`) כדי לשמור על ביצועים חלקים. |
 
 > [!NOTE]
-> **הסבר מנגנוני שפה ומתמטיקה:**
-> - **אינדקס מהסוף (`_points[^1]`):** ב-C# מודרני, הסימן `^1` פירושו "האיבר האחרון ברשימה" (שקול ל-`_points[_points.Count - 1]`).
-> - **למה השווינו מרחק בריבוע `(dx*dx + dy*dy) < d*d` בלי `Math.Sqrt`?** חישוב שורש ריבועי (`Sqrt`) יקר יותר למעבד. מכיוון ששני האגפים חיוביים, השוואת הריבועים נותנת את אותה תוצאה בדיוק והרבה יותר מהר — טריק בסיסי בגרפיקה ובמשחקים!
+> **מנגנוני שפה ומתמטיקה:**
+> - `_points[^1]` (אינדקס מהסוף) שולף את האיבר האחרון ברשימה.
+> - השוואת מרחק בריבוע `(dx*dx + dy*dy) < d*d` נותנת את אותה תוצאה כמו `Math.Sqrt` אך מהירה בהרבה למעבד.
 
 ### ב. `Models/SignatureValidationResult.cs`
 
@@ -96,11 +116,9 @@ public record SignatureValidationResult(
 
 ## 3. צעד 2 — שירות החתימה הדיגיטלית (`ISignatureService` ו-`SignatureService`)
 
-**מיקום הקבצים:** `Services/ISignatureService.cs` ו-`Services/SignatureService.cs`
+**תפקיד המחלקה (`Services/SignatureService.cs`):** לרכז את כל הלוגיקה העסקית והחישובית של חתימה דיגיטלית — בדיקת תקינות (למנוע לחיצה אקראית), חישוב מלבן תוחם (`BoundingBox`), וייצוא לקובץ וקטורי (`SVG`) שניתן לשמור או לשלוח לשרת.
 
-נפרק את הלוגיקה של `SignatureService` ל-3 תתי-בלוקים ברורים:
-
-### תת-בלוק 2.1: אימות חתימה (`ValidateSignature`) וחישוב מלבן תוחם (`CalculateBoundingBox`)
+### תת-בלוק 2.1: אימות חתימה (`ValidateSignature`)
 
 ```csharp
 public SignatureValidationResult ValidateSignature(IReadOnlyList<DrawingStroke> strokes)
@@ -121,7 +139,7 @@ public SignatureValidationResult ValidateSignature(IReadOnlyList<DrawingStroke> 
 }
 ```
 
-### תת-בלוק 2.2: ייצוא וקטורי ל-SVG ושמירה אסינכרונית לקובץ
+### תת-בלוק 2.2: ייצוא וקטורי ל-SVG (`ExportSignatureSvg`)
 
 ```csharp
 public string ExportSignatureSvg(IReadOnlyList<DrawingStroke> strokes, float canvasWidth, float canvasHeight)
@@ -148,24 +166,23 @@ public string ExportSignatureSvg(IReadOnlyList<DrawingStroke> strokes, float can
 ```
 
 > [!IMPORTANT]
-> **שיקול עיצובי חשוב — למה השתמשנו ב-`CultureInfo.InvariantCulture` וב-`StringBuilder`?**
-> - במדינות מסוימות הנקודה העשרונית מוצגת כפסיק (`12,5` במקום `12.5`), מה ששובר קבצי `SVG`/`JSON`. שימוש ב-`CultureInfo.InvariantCulture` מבטיח תמיד נקודה עשרונית תקנית (`12.5`).
-> - שרשור מחרוזות בתוך לולאה עם `+` יוצר עשרות עותקים מיותרים בזיכרון. `StringBuilder` בונה את הטקסט ביעילות במאגר אחד.
+> **למה `CultureInfo.InvariantCulture` ו-`StringBuilder`?**
+> `InvariantCulture` מבטיח שהנקודה העשרונית תהיה תמיד `.` (ולא פסיק `,` שמשבש SVG), ו-`StringBuilder` מונע יצירת עשרות מחרוזות זמניות בזיכרון בתוך לולאה.
 
 ### טבלת פעולות — `SignatureService`
 
 | פעולה | ערך החזרה | תפקיד |
 | :--- | :--- | :--- |
-| `ValidateSignature` | `SignatureValidationResult` | בודקת שלחתימה יש לפחות 12 נקודות ורוחב 40px כדי למנוע לחיצה אקראית. |
-| `CalculateBoundingBox` | `RectF` | מוצאת `minX, minY, maxX, maxY` ומחזירה מלבן תוחם מדויק. |
-| `ExportSignatureSvg` | `string` | ממירה את המשיכות לתקן SVG (מתאים לשמירה במסד נתונים או שליחה לשרת). |
-| `SaveSignatureSvgAsync` | `Task<string>` | מנקה תווים אסורים משם החותם ושומרת את הקובץ אסינכרונית ב-`FileSystem.AppDataDirectory`. |
+| `ValidateSignature` | `SignatureValidationResult` | דורשת לפחות 12 נקודות ורוחב 40px. |
+| `CalculateBoundingBox` | `RectF` | מחשבת את המלבן הקטן ביותר התוחם את כל נקודות החתימה. |
+| `ExportSignatureSvg` | `string` | בונה מחרוזת SVG וקטורית מהמשיכות. |
+| `SaveSignatureSvgAsync` | `Task<string>` | שומרת את ה-SVG לקובץ ב-`FileSystem.AppDataDirectory`. |
 
 ---
 
 ## 4. צעד 3 — ה-ViewModel (`SignatureViewModel`) ומחלקת הציור (`SignatureDrawable`)
 
-### תת-בלוק 3.1: מחזור חיי מגע ו-Tuple Deconstruction ב-`SignatureViewModel.cs`
+### תת-בלוק 3.1: ניהול משיכות ובחירת צבע ב-`SignatureViewModel.cs`
 
 ```csharp
 public void BeginStroke(PointF point)
@@ -202,15 +219,12 @@ private void SelectColor(string? colorKey)
 ```
 
 > [!NOTE]
-> **הסבר מנגנון שפה — Tuple + `switch` Expression:**
-> השורה `(SelectedColor, SelectedColorName) = colorKey switch { ... };` משתמשת בשני כלים של C# מודרני:
-> 1. **Tuple (זוג ערכים):** מאפשר להחזיר ולהציב **שני ערכים בו-זמנית** (הצבע + שמו בעברית) בלי להגדיר מחלקת עזר מיוחדת.
-> 2. **`switch` Expression:** קצר ובטוח יותר מ-`switch` מסורתי עם `break`, כאשר `_` משמש כברירת המחדל (`default`).
+> **מנגנון שפה — Tuple + `switch` Expression:**
+> השורה `(SelectedColor, SelectedColorName) = colorKey switch { ... };` מעדכנת **שתי תכונות בו-זמנית** (צבע + שם בעברית) בצורה קצרה, נקייה ובטוחה.
 
 ### תת-בלוק 3.2: ציור הקו המקווקו והמשיכות ב-`Controls/SignatureDrawable.cs`
 
 ```csharp
-// קו מנחה מקווקו בתחתית המשטח
 float baselineY = dirtyRect.Height * 0.78f;
 canvas.SaveState();
 canvas.StrokeColor = Color.FromArgb("#CBD5E1");
@@ -219,7 +233,6 @@ canvas.StrokeDashPattern = [6f, 4f]; // 6px קו, 4px רווח
 canvas.DrawLine(20f, baselineY, dirtyRect.Width - 20f, baselineY);
 canvas.RestoreState();
 
-// ציור כל משיכה באמצעות PathF חלק
 canvas.StrokeLineCap = LineCap.Round;
 canvas.StrokeLineJoin = LineJoin.Round;
 
@@ -245,9 +258,9 @@ foreach (var stroke in _viewModel.Strokes)
 
 ---
 
-## 5. צעד 4 — דף התצוגה `SignaturePage.xaml` וחיבור אירועי המגע
+## 5. צעד 4 — חיבור אירועי המגע ב-`SignaturePage` ועדכון DI / Flyout
 
-ב-`SignaturePage.xaml` מחברים את 3 אירועי המגע של `GraphicsView` (וזוכרים `FlowDirection="LeftToRight"`):
+### א. חיבור האירועים ב-`Views/SignaturePage.xaml` ו-`SignaturePage.xaml.cs`
 
 ```xml
 <GraphicsView x:Name="SignatureCanvas"
@@ -259,8 +272,6 @@ foreach (var stroke in _viewModel.Strokes)
               HorizontalOptions="Fill"
               VerticalOptions="Fill" />
 ```
-
-וב-`SignaturePage.xaml.cs` מעבירים רק `PointF` טהור אל ה-ViewModel:
 
 ```csharp
 private void OnStartInteraction(object? sender, TouchEventArgs e)
@@ -276,11 +287,7 @@ private void OnDragInteraction(object? sender, TouchEventArgs e)
 private void OnEndInteraction(object? sender, TouchEventArgs e) => _viewModel.EndStroke();
 ```
 
----
-
-## 6. צעד 5 — עדכון קבצים קיימים: DI Extensions ו-`AppShell.xaml`
-
-### א. תוספת לקובץ הקיים `Extensions/MauiBuilderExtensions.cs`
+### ב. תוספת לקובץ הקיים `Extensions/MauiBuilderExtensions.cs`
 
 ```csharp
 public static MauiAppBuilder RegisterServices(this MauiAppBuilder builder)
@@ -305,15 +312,9 @@ public static MauiAppBuilder RegisterViews(this MauiAppBuilder builder)
 }
 ```
 
-### ב. תוספת לקובץ הקיים `AppShell.xaml`
+### ג. תוספת לקובץ הקיים `AppShell.xaml`
 
 ```xml
-    <FlyoutItem Title="שלב 1: צורות בסיסיות" Route="BasicShapesFlyout">
-        <ShellContent Title="צורות בסיסיות"
-                      ContentTemplate="{DataTemplate views:BasicShapesPage}"
-                      Route="BasicShapesPage" />
-    </FlyoutItem>
-
     <FlyoutItem Title="שלב 2: ציור וחתימה דיגיטלית" Route="SignatureFlyout"> <!-- [+] -->
         <ShellContent Title="חתימה דיגיטלית" <!-- [+] -->
                       ContentTemplate="{DataTemplate views:SignaturePage}" <!-- [+] -->
@@ -323,12 +324,10 @@ public static MauiAppBuilder RegisterViews(this MauiAppBuilder builder)
 
 ---
 
-## 7. תוצאה חיה על אמולטור Android ובדיקות יחידה (`SignatureTests.cs`)
+## 6. תוצאה חיה ובדיקות יחידה (`SignatureTests.cs`)
 
 ![מסך החתימה הדיגיטלית לאחר ציור — 2 משיכות, 40 נקודות, אימות תקין וכפתורי הפעולה פעילים](../Images/Signature-signed-live.png)
 
-### בדיקות יחידה שנוספו (`SignatureTests.cs`)
-- `ValidateSignature_WhenEmpty_ReturnsInvalid` ו-`ValidateSignature_WhenTooShortTap_ReturnsInvalid`: מוודאות דחיית חתימה ריקה או נגיעה קצרה מדי.
-- `ValidateSignature_WhenWideAndDetailed_ReturnsValidAndBoundingBox`: מוודאת אישור חתימה וחישוב מדויק של רוחב ה-`BoundingBox`.
-- `ExportSignatureSvg_GeneratesValidSvgPathMarkup`: מוודאת יצירת תגיות `<svg>` ו-`<path>` תקינות.
-- `SignatureViewModel_UndoAndClear_ToggleCanExecuteProperly` ו-`SaveSignatureAsync_CallsServiceWhenValid`: מוודאות `CanExecute` ושמירה אסינכרונית עם `FakeSignatureService`.
+- `ValidateSignature_WhenEmpty_ReturnsInvalid` ו-`ValidateSignature_WhenTooShortTap_ReturnsInvalid`: מוודאות דחיית חתימה ריקה או נגיעה קצרה.
+- `ValidateSignature_WhenWideAndDetailed_ReturnsValidAndBoundingBox`: מוודאת אישור חתימה וחישוב רוחב `BoundingBox`.
+- `ExportSignatureSvg_GeneratesValidSvgPathMarkup` ו-`SaveSignatureAsync_CallsServiceWhenValid`: מוודאות ייצוא SVG ושמירה אסינכרונית עם `FakeSignatureService`.

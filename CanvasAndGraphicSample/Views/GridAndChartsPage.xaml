@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CanvasAndGraphicSample.ViewModels"
+             x:Class="CanvasAndGraphicSample.Views.GridAndChartsPage"
+             x:DataType="vm:GridAndChartsViewModel"
+             FlowDirection="RightToLeft"
+             Title="{Binding Title}">
+
+    <Grid RowDefinitions="Auto,*,150,Auto"
+          Padding="16"
+          RowSpacing="10">
+
+        <!-- כותרת ומצב תור -->
+        <Border Grid.Row="0"
+                BackgroundColor="{StaticResource Secondary}"
+                StrokeShape="RoundRectangle 12"
+                StrokeThickness="0"
+                Padding="12">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{Binding StatusMessage}"
+                       AutomationId="GridStatusLabel"
+                       FontSize="15"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource Primary}" />
+                <Label Text="{Binding ScoreSummary}"
+                       AutomationId="GridScoreSummaryLabel"
+                       FontSize="13"
+                       TextColor="{StaticResource Gray900}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- לוח משבצות אינטראקטיבי 3x3 -->
+        <Border Grid.Row="1"
+                Stroke="{StaticResource Primary}"
+                StrokeThickness="2"
+                StrokeShape="RoundRectangle 14"
+                Padding="2">
+            <GraphicsView x:Name="GridBoardCanvas"
+                          AutomationId="GridBoardCanvas"
+                          FlowDirection="LeftToRight"
+                          StartInteraction="OnBoardTouch"
+                          HorizontalOptions="Fill"
+                          VerticalOptions="Fill" />
+        </Border>
+
+        <!-- גרף עמודות חי -->
+        <Border Grid.Row="2"
+                Stroke="{StaticResource Gray300}"
+                StrokeThickness="1.5"
+                StrokeShape="RoundRectangle 12"
+                Padding="4">
+            <GraphicsView x:Name="StatsChartCanvas"
+                          AutomationId="StatsChartCanvas"
+                          FlowDirection="LeftToRight"
+                          HorizontalOptions="Fill"
+                          VerticalOptions="Fill" />
+        </Border>
+
+        <!-- כפתורי איפוס -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,*" ColumnSpacing="10">
+            <Button Grid.Column="0"
+                    Text="סיבוב חדש"
+                    AutomationId="NewRoundButton"
+                    Command="{Binding NewRoundCommand}" />
+            <Button Grid.Column="1"
+                    Text="אפס סטטיסטיקה"
+                    AutomationId="ResetStatsButton"
+                    Command="{Binding ResetStatsCommand}"
+                    BackgroundColor="{StaticResource Tertiary}" />
+        </Grid>
+    </Grid>
+</ContentPage>

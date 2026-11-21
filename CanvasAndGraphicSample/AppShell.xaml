@@ -46,4 +46,11 @@
             Route="GamePage" />
     </FlyoutItem>
 
+    <FlyoutItem Title="שלב 4: לוח משבצות וגרפים" Route="GridAndChartsFlyout">
+        <ShellContent
+            Title="לוח משבצות וגרפים"
+            ContentTemplate="{DataTemplate views:GridAndChartsPage}"
+            Route="GridAndChartsPage" />
+    </FlyoutItem>
+
 </Shell>

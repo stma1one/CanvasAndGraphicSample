@@ -40,3 +40,16 @@
 | `StepFrame_WhenThreeBombsHitPlayer_TriggersGameOver` | `GameEngineService` | מפילה 3 פצצות על השחקן ומוודאת `Lives == 0` ו-`IsGameOver == true`. | Agent |
 | `StepFrame_RemovesItemsFallingPastBottom` | `GameEngineService` | מוודאת שאובייקט שירד מתחת ל-`FieldHeight` מוסר מהרשימה ללא שינוי ניקוד. | Agent |
 | `GameViewModel_StartAndPauseCommands_ToggleCanExecuteCorrectly` | `GameViewModel` | מוודאת ש-`StartCommand` ו-`PauseCommand` מחליפים `CanExecute` בהתאם ל-`IsRunning`. | Agent |
+
+---
+
+## שלב 4 (`04-grid-board-and-charts`) — `GridAndChartsTests.cs`
+
+| שם הבדיקה | רכיב נבדק | תרחיש (Arrange / Act / Assert) | כותב |
+| :--- | :--- | :--- | :--- |
+| `MapPointToCell_InsideBoard_ReturnsExpectedRowAndColumn` | `GridGameService` | בדיקת `Theory` על 4 נקודות מגע שונות ואימות המיפוי ל-`(Row, Col)`. | Agent |
+| `MapPointToCell_OutsideBoard_ReturnsNull` | `GridGameService` | מוודאת שלחיצה מחוץ לגבולות הלוח מחזירה `null`. | Agent |
+| `PlayMove_WhenXCompletesTopRow_DetectsWinnerAndUpdatesChart` | `GridGameService` | מדמה ניצחון שורה עליונה של X ומוודאת זיהוי מנצח ועדכון עמודת `X Wins` בגרף. | Agent |
+| `PlayMove_OnOccupiedCell_IsRejected` | `GridGameService` | מוודאת שלחיצה חוזרת על תא תפוס נדחית ואינה מחליפה תור. | Agent |
+| `PlayMove_WhenBoardFullWithoutWinner_DetectsDraw` | `GridGameService` | ממלאת לוח מלא ללא מנצח ומוודאת `IsDraw == true` ועליית `Draws`. | Agent |
+| `GridAndChartsViewModel_CommandsUpdateCanExecuteAfterMoves` | `GridAndChartsViewModel` | מוודאת ש-`NewRoundCommand` נפתח לאחר מהלך ראשון בעוד `ResetStatsCommand` נשאר נעול עד סיום סיבוב. | Agent |

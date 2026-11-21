@@ -21,3 +21,7 @@
 ### שלב 3 (`03-game-loop-and-collisions`)
 - **קבצים שנוצרו:** `Models/FallingItemKind.cs`, `Models/FallingItem.cs`, `Services/IGameEngineService.cs`, `Services/GameEngineService.cs`, `ViewModels/GameViewModel.cs`, `Controls/GameCanvasDrawable.cs`, `Views/GamePage.xaml`, `Views/GamePage.xaml.cs`, `CanvasAndGraphicSample.Tests/GameEngineTests.cs`.
 - **תפקיד:** מיני-משחק 2D עם לולאת `IDispatcherTimer`, תנועת `record` עם ביטוי `with`, וזיהוי התנגשויות `RectF.IntersectsWith`.
+
+### שלב 4 (`04-grid-board-and-charts`)
+- **קבצים שנוצרו:** `Models/BarChartEntry.cs`, `Models/GridMoveResult.cs`, `Services/IGridGameService.cs`, `Services/GridGameService.cs`, `ViewModels/GridAndChartsViewModel.cs`, `Controls/GridBoardDrawable.cs`, `Controls/StatsBarChartDrawable.cs`, `Views/GridAndChartsPage.xaml`, `Views/GridAndChartsPage.xaml.cs`, `CanvasAndGraphicSample.Tests/GridAndChartsTests.cs`.
+- **תפקיד:** משחק לוח משבצות `3x3` עם מיפוי קואורדינטות `PointF -> (Row, Col)` וגרף עמודות דינמי על `ICanvas`.

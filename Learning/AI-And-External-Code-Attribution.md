@@ -17,3 +17,7 @@
 ### שלב 2 (`02-touch-drawing-and-signature`)
 - **קבצים שנוצרו:** `Models/DrawingStroke.cs`, `Models/SignatureValidationResult.cs`, `Services/ISignatureService.cs`, `Services/SignatureService.cs`, `ViewModels/SignatureViewModel.cs`, `Controls/SignatureDrawable.cs`, `Views/SignaturePage.xaml`, `Views/SignaturePage.xaml.cs`, `CanvasAndGraphicSample.Tests/SignatureTests.cs`.
 - **תפקיד:** טיפול באירועי מגע (`StartInteraction`/`DragInteraction`/`EndInteraction`), אימות חתימה דיגיטלית, חישוב `BoundingBox` וייצוא וקטורי ל-SVG.
+
+### שלב 3 (`03-game-loop-and-collisions`)
+- **קבצים שנוצרו:** `Models/FallingItemKind.cs`, `Models/FallingItem.cs`, `Services/IGameEngineService.cs`, `Services/GameEngineService.cs`, `ViewModels/GameViewModel.cs`, `Controls/GameCanvasDrawable.cs`, `Views/GamePage.xaml`, `Views/GamePage.xaml.cs`, `CanvasAndGraphicSample.Tests/GameEngineTests.cs`.
+- **תפקיד:** מיני-משחק 2D עם לולאת `IDispatcherTimer`, תנועת `record` עם ביטוי `with`, וזיהוי התנגשויות `RectF.IntersectsWith`.

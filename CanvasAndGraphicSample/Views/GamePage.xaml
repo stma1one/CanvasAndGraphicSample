@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CanvasAndGraphicSample.ViewModels"
+             x:Class="CanvasAndGraphicSample.Views.GamePage"
+             x:DataType="vm:GameViewModel"
+             FlowDirection="RightToLeft"
+             Title="{Binding Title}">
+
+    <Grid RowDefinitions="Auto,*,Auto"
+          Padding="16"
+          RowSpacing="12">
+
+        <!-- פס ניקוד וחיים (HUD) -->
+        <Border Grid.Row="0"
+                BackgroundColor="#1E293B"
+                StrokeShape="RoundRectangle 12"
+                StrokeThickness="0"
+                Padding="12">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{Binding HudSummary}"
+                       AutomationId="GameHudLabel"
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       TextColor="#F8FAFC"
+                       HorizontalOptions="Center" />
+                <Label Text="{Binding StatusBanner}"
+                       AutomationId="GameStatusLabel"
+                       FontSize="12"
+                       TextColor="#94A3B8"
+                       HorizontalOptions="Center" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- מגרש המשחק -->
+        <Border Grid.Row="1"
+                Stroke="{StaticResource Primary}"
+                StrokeThickness="2"
+                StrokeShape="RoundRectangle 14"
+                Padding="2">
+            <GraphicsView x:Name="GameCanvas"
+                          AutomationId="GameCanvas"
+                          FlowDirection="LeftToRight"
+                          StartInteraction="OnCanvasTouch"
+                          DragInteraction="OnCanvasTouch"
+                          SizeChanged="OnCanvasSizeChanged"
+                          HorizontalOptions="Fill"
+                          VerticalOptions="Fill" />
+        </Border>
+
+        <!-- כפתורי שליטה בלולאת המשחק -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,*,*" ColumnSpacing="8">
+            <Button Grid.Column="0"
+                    Text="התחל משחק"
+                    AutomationId="StartGameButton"
+                    Command="{Binding StartCommand}"
+                    BackgroundColor="#16A34A" />
+            <Button Grid.Column="1"
+                    Text="השהה"
+                    AutomationId="PauseGameButton"
+                    Command="{Binding PauseCommand}"
+                    BackgroundColor="#D97706" />
+            <Button Grid.Column="2"
+                    Text="משחק חדש"
+                    AutomationId="ResetGameButton"
+                    Command="{Binding ResetCommand}"
+                    BackgroundColor="{StaticResource Tertiary}" />
+        </Grid>
+    </Grid>
+</ContentPage>

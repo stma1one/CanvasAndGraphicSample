@@ -28,3 +28,15 @@
 | `ExportSignatureSvg_GeneratesValidSvgPathMarkup` | `SignatureService` | מוודאת יצירת מחרוזת `<svg>` תקינה הכוללת `M 10 20 L 30 40` ועובי קו. | Agent |
 | `SignatureViewModel_UndoAndClear_ToggleCanExecuteProperly` | `SignatureViewModel` | מוודאת ש-`UndoCommand` ו-`ClearCommand` נפתחים לאחר ציור וננעלים לאחר ביטול. | Agent |
 | `SignatureViewModel_SaveSignatureAsync_CallsServiceWhenValid` | `SignatureViewModel` | מוודאת שמירה אסינכרונית עם `FakeSignatureService`, עדכון `StatusMessage`, ואיפוס `IsLoading`. | Agent |
+
+---
+
+## שלב 3 (`03-game-loop-and-collisions`) — `GameEngineTests.cs`
+
+| שם הבדיקה | רכיב נבדק | תרחיש (Arrange / Act / Assert) | כותב |
+| :--- | :--- | :--- | :--- |
+| `MovePlayerToX_ClampsPlayerWithinFieldBounds` | `GameEngineService` | מוודאת שהשחקן נעצר בדיוק בגבול שמאל (`0`) וגבול ימין (`FieldWidth - Width`). | Agent |
+| `StepFrame_WhenStarCollidesWithPlayer_IncreasesScoreAndRemovesItem` | `GameEngineService` | מזמנת כוכב מעל השחקן, מריצה `StepFrame()` ומוודאת `+10` נקודות והסרת הכוכב. | Agent |
+| `StepFrame_WhenThreeBombsHitPlayer_TriggersGameOver` | `GameEngineService` | מפילה 3 פצצות על השחקן ומוודאת `Lives == 0` ו-`IsGameOver == true`. | Agent |
+| `StepFrame_RemovesItemsFallingPastBottom` | `GameEngineService` | מוודאת שאובייקט שירד מתחת ל-`FieldHeight` מוסר מהרשימה ללא שינוי ניקוד. | Agent |
+| `GameViewModel_StartAndPauseCommands_ToggleCanExecuteCorrectly` | `GameViewModel` | מוודאת ש-`StartCommand` ו-`PauseCommand` מחליפים `CanExecute` בהתאם ל-`IsRunning`. | Agent |

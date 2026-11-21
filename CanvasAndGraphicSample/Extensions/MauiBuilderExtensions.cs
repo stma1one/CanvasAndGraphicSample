@@ -19,6 +19,7 @@ public static class MauiBuilderExtensions
     {
         builder.Services.AddSingleton<IShapePaletteService, ShapePaletteService>();
         builder.Services.AddSingleton<ISignatureService, SignatureService>();
+        builder.Services.AddTransient<IGameEngineService, GameEngineService>();
         return builder;
     }
 
@@ -31,6 +32,7 @@ public static class MauiBuilderExtensions
     {
         builder.Services.AddTransient<BasicShapesViewModel>();
         builder.Services.AddTransient<SignatureViewModel>();
+        builder.Services.AddTransient<GameViewModel>();
         return builder;
     }
 
@@ -43,6 +45,7 @@ public static class MauiBuilderExtensions
     {
         builder.Services.AddTransient<BasicShapesPage>();
         builder.Services.AddTransient<SignaturePage>();
+        builder.Services.AddTransient<GamePage>();
         return builder;
     }
 }

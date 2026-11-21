@@ -39,4 +39,11 @@
             Route="SignaturePage" />
     </FlyoutItem>
 
+    <FlyoutItem Title="שלב 3: לולאת משחק והתנגשויות" Route="GameFlyout">
+        <ShellContent
+            Title="תפוס את הכוכבים"
+            ContentTemplate="{DataTemplate views:GamePage}"
+            Route="GamePage" />
+    </FlyoutItem>
+
 </Shell>

@@ -3,12 +3,33 @@
     x:Class="CanvasAndGraphicSample.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:CanvasAndGraphicSample"
-    Title="CanvasAndGraphicSample">
+    xmlns:views="clr-namespace:CanvasAndGraphicSample.Views"
+    FlowDirection="RightToLeft"
+    FlyoutBehavior="Flyout"
+    Title="סדנת Canvas וגרפיקה">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    <Shell.FlyoutHeader>
+        <Grid BackgroundColor="{StaticResource Primary}"
+              Padding="20,36,20,20"
+              RowDefinitions="Auto,Auto"
+              RowSpacing="4">
+            <Label Grid.Row="0"
+                   Text="סדנת Canvas וגרפיקה 2D"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   TextColor="{StaticResource White}" />
+            <Label Grid.Row="1"
+                   Text=".NET MAUI | הנדסת תוכנה כיתה י&quot;א"
+                   FontSize="13"
+                   TextColor="{StaticResource Secondary}" />
+        </Grid>
+    </Shell.FlyoutHeader>
+
+    <FlyoutItem Title="שלב 1: צורות בסיסיות" Route="BasicShapesFlyout">
+        <ShellContent
+            Title="צורות בסיסיות"
+            ContentTemplate="{DataTemplate views:BasicShapesPage}"
+            Route="BasicShapesPage" />
+    </FlyoutItem>
 
 </Shell>

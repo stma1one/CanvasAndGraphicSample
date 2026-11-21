@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CanvasAndGraphicSample.ViewModels"
+             x:Class="CanvasAndGraphicSample.Views.BasicShapesPage"
+             x:DataType="vm:BasicShapesViewModel"
+             FlowDirection="RightToLeft"
+             Title="{Binding Title}">
+
+    <Grid RowDefinitions="Auto,*,Auto"
+          Padding="16"
+          RowSpacing="12">
+
+        <!-- כותרת והסבר קצר על השלב -->
+        <Border Grid.Row="0"
+                BackgroundColor="{StaticResource Secondary}"
+                StrokeShape="RoundRectangle 12"
+                StrokeThickness="0"
+                Padding="12">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="מעבדת צורות 2D על GraphicsView"
+                       FontSize="17"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource Primary}" />
+                <Label Text="{Binding SummaryText}"
+                       AutomationId="BasicShapesSummaryLabel"
+                       FontSize="13"
+                       TextColor="{StaticResource Gray900}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- משטח הציור הדו-ממדי -->
+        <Border Grid.Row="1"
+                Stroke="{StaticResource Primary}"
+                StrokeThickness="2"
+                StrokeShape="RoundRectangle 14"
+                Padding="2">
+            <GraphicsView x:Name="ShapesCanvas"
+                          AutomationId="BasicShapesCanvas"
+                          FlowDirection="LeftToRight"
+                          HorizontalOptions="Fill"
+                          VerticalOptions="Fill" />
+        </Border>
+
+        <!-- פאנל שליטה אינטראקטיבי -->
+        <Border Grid.Row="2"
+                BackgroundColor="{StaticResource Gray100}"
+                StrokeShape="RoundRectangle 14"
+                StrokeThickness="0"
+                Padding="12">
+            <VerticalStackLayout Spacing="10">
+
+                <!-- מתגי רשת ומילוי -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <HorizontalStackLayout Grid.Column="0" Spacing="8" VerticalOptions="Center">
+                        <Switch IsToggled="{Binding ShowGrid}"
+                                AutomationId="ShowGridSwitch" />
+                        <Label Text="הצג רשת" VerticalOptions="Center" FontSize="14" />
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                        <Switch IsToggled="{Binding ShowFill}"
+                                AutomationId="ShowFillSwitch" />
+                        <Label Text="מילוי צבע" VerticalOptions="Center" FontSize="14" />
+                    </HorizontalStackLayout>
+                </Grid>
+
+                <!-- שליטה בעובי קו המתאר -->
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                    <Label Grid.Column="0"
+                           Text="עובי קו:"
+                           VerticalOptions="Center"
+                           FontAttributes="Bold" />
+                    <Label Grid.Column="1"
+                           Text="{Binding StrokeSizeLabel}"
+                           AutomationId="StrokeSizeLabel"
+                           VerticalOptions="Center"
+                           HorizontalOptions="Center"
+                           FontSize="15"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource Primary}" />
+                    <Button Grid.Column="2"
+                            Text="−"
+                            AutomationId="DecreaseStrokeButton"
+                            Command="{Binding DecreaseStrokeCommand}"
+                            WidthRequest="46" />
+                    <Button Grid.Column="3"
+                            Text="+"
+                            AutomationId="IncreaseStrokeButton"
+                            Command="{Binding IncreaseStrokeCommand}"
+                            WidthRequest="46" />
+                </Grid>
+
+                <!-- כפתורי החלפת פלטה ואיפוס -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <Button Grid.Column="0"
+                            Text="החלף פלטת צבעים"
+                            AutomationId="NextPaletteButton"
+                            Command="{Binding NextPaletteCommand}" />
+                    <Button Grid.Column="1"
+                            Text="איפוס ברירת מחדל"
+                            AutomationId="ResetShapesButton"
+                            Command="{Binding ResetCommand}"
+                            BackgroundColor="{StaticResource Tertiary}" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

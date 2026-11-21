@@ -80,7 +80,7 @@ def highlight_code(code: str, name: str, attrs: str) -> str:
         if has_added
         else ""
     )
-    body = "\n".join(rendered_lines)
+    body = "".join(rendered_lines)
     return (
         f'<div class="code-block" dir="ltr">'
         f'<div class="code-header"><span class="code-lang">{lang.upper()}</span>{legend}</div>'
@@ -356,14 +356,13 @@ def build_html(
   }}
 
   .code-block {{
-    margin: 10px 0 12px 0;
+    margin: 8px 0 10px 0;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
     overflow: hidden;
     background: #f8fafc;
     direction: ltr;
     text-align: left;
-    break-inside: avoid;
   }}
   .code-header {{
     display: flex;
@@ -406,6 +405,7 @@ def build_html(
   .code-line {{
     display: block;
     padding: 0 10px 0 6px;
+    break-inside: avoid;
   }}
   .code-line-added {{
     background-color: #dcfce7;

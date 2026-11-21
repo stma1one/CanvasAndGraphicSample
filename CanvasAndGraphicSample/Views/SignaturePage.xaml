@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CanvasAndGraphicSample.ViewModels"
+             x:Class="CanvasAndGraphicSample.Views.SignaturePage"
+             x:DataType="vm:SignatureViewModel"
+             FlowDirection="RightToLeft"
+             Title="{Binding Title}">
+
+    <Grid RowDefinitions="Auto,*,Auto"
+          Padding="16"
+          RowSpacing="12">
+
+        <!-- פרטי החותם ומדדים חיים -->
+        <Border Grid.Row="0"
+                BackgroundColor="{StaticResource Secondary}"
+                StrokeShape="RoundRectangle 12"
+                StrokeThickness="0"
+                Padding="12">
+            <VerticalStackLayout Spacing="6">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Label Grid.Column="0"
+                           Text="שם החותם:"
+                           VerticalOptions="Center"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource Primary}" />
+                    <Entry Grid.Column="1"
+                           Text="{Binding SignerName}"
+                           AutomationId="SignerNameEntry"
+                           Placeholder="הקלד שם מלא"
+                           BackgroundColor="{StaticResource White}" />
+                </Grid>
+                <Label Text="{Binding MetricsText}"
+                       AutomationId="SignatureMetricsLabel"
+                       FontSize="12"
+                       TextColor="{StaticResource Gray900}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- משטח החתימה האינטראקטיבי -->
+        <Border Grid.Row="1"
+                Stroke="{StaticResource Primary}"
+                StrokeThickness="2"
+                StrokeShape="RoundRectangle 14"
+                Padding="2">
+            <GraphicsView x:Name="SignatureCanvas"
+                          AutomationId="SignatureCanvas"
+                          FlowDirection="LeftToRight"
+                          StartInteraction="OnStartInteraction"
+                          DragInteraction="OnDragInteraction"
+                          EndInteraction="OnEndInteraction"
+                          HorizontalOptions="Fill"
+                          VerticalOptions="Fill" />
+        </Border>
+
+        <!-- פאנל צבעים, עובי עט ופעולות -->
+        <Border Grid.Row="2"
+                BackgroundColor="{StaticResource Gray100}"
+                StrokeShape="RoundRectangle 14"
+                StrokeThickness="0"
+                Padding="12">
+            <VerticalStackLayout Spacing="8">
+
+                <!-- בחירת צבע עט -->
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6">
+                    <Button Grid.Column="0" Text="כחול" BackgroundColor="#1E3A8A"
+                            AutomationId="InkBlueButton"
+                            Command="{Binding SelectColorCommand}" CommandParameter="blue" />
+                    <Button Grid.Column="1" Text="שחור" BackgroundColor="#0F172A"
+                            AutomationId="InkBlackButton"
+                            Command="{Binding SelectColorCommand}" CommandParameter="black" />
+                    <Button Grid.Column="2" Text="אדום" BackgroundColor="#DC2626"
+                            AutomationId="InkRedButton"
+                            Command="{Binding SelectColorCommand}" CommandParameter="red" />
+                    <Button Grid.Column="3" Text="ירוק" BackgroundColor="#15803D"
+                            AutomationId="InkGreenButton"
+                            Command="{Binding SelectColorCommand}" CommandParameter="green" />
+                </Grid>
+
+                <!-- עובי העט -->
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Label Grid.Column="0"
+                           Text="{Binding BrushSizeLabel}"
+                           VerticalOptions="Center"
+                           FontAttributes="Bold" />
+                    <Slider Grid.Column="1"
+                            Minimum="2"
+                            Maximum="12"
+                            Value="{Binding BrushSize}"
+                            AutomationId="BrushSizeSlider" />
+                </Grid>
+
+                <!-- כפתורי פעולה -->
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6">
+                    <Button Grid.Column="0" Text="בטל קו"
+                            AutomationId="UndoStrokeButton"
+                            Command="{Binding UndoCommand}" />
+                    <Button Grid.Column="1" Text="נקה"
+                            AutomationId="ClearSignatureButton"
+                            Command="{Binding ClearCommand}"
+                            BackgroundColor="{StaticResource Tertiary}" />
+                    <Button Grid.Column="2" Text="דוגמה"
+                            AutomationId="DemoSignatureButton"
+                            Command="{Binding AddDemoSignatureCommand}"
+                            BackgroundColor="#0284C7" />
+                    <Button Grid.Column="3" Text="שמור"
+                            AutomationId="SaveSignatureButton"
+                            Command="{Binding SaveSignatureCommand}"
+                            BackgroundColor="#16A34A" />
+                </Grid>
+
+                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
+                    <ActivityIndicator IsRunning="{Binding IsLoading}"
+                                       IsVisible="{Binding IsLoading}"
+                                       Color="{StaticResource Primary}" />
+                    <Label Text="{Binding StatusMessage}"
+                           AutomationId="SignatureStatusLabel"
+                           FontSize="12"
+                           FontAttributes="Italic"
+                           TextColor="{StaticResource Gray900}"
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

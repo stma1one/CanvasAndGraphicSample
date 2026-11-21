@@ -18,6 +18,7 @@ public static class MauiBuilderExtensions
     public static MauiAppBuilder RegisterServices(this MauiAppBuilder builder)
     {
         builder.Services.AddSingleton<IShapePaletteService, ShapePaletteService>();
+        builder.Services.AddSingleton<ISignatureService, SignatureService>();
         return builder;
     }
 
@@ -29,6 +30,7 @@ public static class MauiBuilderExtensions
     public static MauiAppBuilder RegisterViewModels(this MauiAppBuilder builder)
     {
         builder.Services.AddTransient<BasicShapesViewModel>();
+        builder.Services.AddTransient<SignatureViewModel>();
         return builder;
     }
 
@@ -40,6 +42,7 @@ public static class MauiBuilderExtensions
     public static MauiAppBuilder RegisterViews(this MauiAppBuilder builder)
     {
         builder.Services.AddTransient<BasicShapesPage>();
+        builder.Services.AddTransient<SignaturePage>();
         return builder;
     }
 }

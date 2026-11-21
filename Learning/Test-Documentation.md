@@ -15,3 +15,16 @@
 | `DecreaseStrokeCommand_AtMinStrokeSize_CannotExecute` | `BasicShapesViewModel` | מוודאת נעילת פקודת הקטנת עובי קו בעובי המינימלי (`1`). | Agent |
 | `NextPaletteCommand_CyclesThroughPalettesAndRequestsRedraw` | `BasicShapesViewModel` | מוודאת מעבר לפלטה הבאה (`שקיעה חמה`), הפעלת `ResetCommand`, והרמת אירוע `RedrawRequested`. | Agent |
 | `ResetCommand_RestoresDefaultsAndDisablesItself` | `BasicShapesViewModel` | משנה את כל ההגדרות, מפעילה `ResetCommand`, ומוודאת חזרה מלאה לברירת המחדל ונעילת הכפתור. | Agent |
+
+---
+
+## שלב 2 (`02-touch-drawing-and-signature`) — `SignatureTests.cs`
+
+| שם הבדיקה | רכיב נבדק | תרחיש (Arrange / Act / Assert) | כותב |
+| :--- | :--- | :--- | :--- |
+| `ValidateSignature_WhenEmpty_ReturnsInvalid` | `SignatureService` | מוודאת שחתימה ריקה נדחית עם `IsValid == false` ו-0 נקודות. | Agent |
+| `ValidateSignature_WhenTooShortTap_ReturnsInvalid` | `SignatureService` | מוודאת שנגיעה קצרה (2 נקודות) נדחית ולא מתקבלת כחתימה. | Agent |
+| `ValidateSignature_WhenWideAndDetailed_ReturnsValidAndBoundingBox` | `SignatureService` | יוצרת משיכה רחבה ומפורטת ומוודאת `IsValid == true` ורוחב `BoundingBox` מדויק (`90f`). | Agent |
+| `ExportSignatureSvg_GeneratesValidSvgPathMarkup` | `SignatureService` | מוודאת יצירת מחרוזת `<svg>` תקינה הכוללת `M 10 20 L 30 40` ועובי קו. | Agent |
+| `SignatureViewModel_UndoAndClear_ToggleCanExecuteProperly` | `SignatureViewModel` | מוודאת ש-`UndoCommand` ו-`ClearCommand` נפתחים לאחר ציור וננעלים לאחר ביטול. | Agent |
+| `SignatureViewModel_SaveSignatureAsync_CallsServiceWhenValid` | `SignatureViewModel` | מוודאת שמירה אסינכרונית עם `FakeSignatureService`, עדכון `StatusMessage`, ואיפוס `IsLoading`. | Agent |

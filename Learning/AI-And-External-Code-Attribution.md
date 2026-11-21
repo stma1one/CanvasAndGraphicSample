@@ -13,3 +13,7 @@
 - Microsoft. (2026). *Graphics in .NET MAUI*. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/maui/user-interface/graphics/?view=net-maui-10.0
 - Microsoft. (2026). *GraphicsView control in .NET MAUI*. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/maui/user-interface/controls/graphicsview?view=net-maui-10.0
 - Microsoft. (2026). *Draw graphical objects in .NET MAUI*. Microsoft Learn. https://learn.microsoft.com/en-us/dotnet/maui/user-interface/graphics/draw?view=net-maui-10.0
+
+### שלב 2 (`02-touch-drawing-and-signature`)
+- **קבצים שנוצרו:** `Models/DrawingStroke.cs`, `Models/SignatureValidationResult.cs`, `Services/ISignatureService.cs`, `Services/SignatureService.cs`, `ViewModels/SignatureViewModel.cs`, `Controls/SignatureDrawable.cs`, `Views/SignaturePage.xaml`, `Views/SignaturePage.xaml.cs`, `CanvasAndGraphicSample.Tests/SignatureTests.cs`.
+- **תפקיד:** טיפול באירועי מגע (`StartInteraction`/`DragInteraction`/`EndInteraction`), אימות חתימה דיגיטלית, חישוב `BoundingBox` וייצוא וקטורי ל-SVG.

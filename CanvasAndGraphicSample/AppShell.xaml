@@ -32,4 +32,11 @@
             Route="BasicShapesPage" />
     </FlyoutItem>
 
+    <FlyoutItem Title="שלב 2: ציור וחתימה דיגיטלית" Route="SignatureFlyout">
+        <ShellContent
+            Title="חתימה דיגיטלית"
+            ContentTemplate="{DataTemplate views:SignaturePage}"
+            Route="SignaturePage" />
+    </FlyoutItem>
+
 </Shell>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>תרשימי ארכיטקטורה — תיק פרויקט .NET MAUI</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f8fafc; color: #0f172a; margin: 24px; }
+    .card { background: white; border: 2px solid #cbd5e1; border-radius: 14px; padding: 22px; margin-bottom: 24px; box-shadow: 0 4px 10px rgba(15,23,42,0.05); }
+    h1, h2 { color: #0369a1; margin-top: 0; }
+    .diagram-visual { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; margin: 14px 0; }
+    .chips-row { margin-bottom: 14px; font-size: 13px; color: #334155; }
+    .screen-chip { display: inline-block; background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; border-radius: 999px; padding: 3px 12px; margin: 3px 4px; font-weight: 600; font-size: 12px; }
+    .flow-grid { display: flex; flex-direction: column; gap: 10px; }
+    .flow-edge { display: flex; align-items: center; gap: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 14px; }
+    .flow-node { background: #0284c7; color: white; font-weight: 700; padding: 6px 14px; border-radius: 8px; font-size: 13px; }
+    .flow-target { background: #0f172a; }
+    .flow-arrow { display: flex; flex-direction: column; align-items: center; color: #475569; font-weight: 600; font-size: 12px; min-width: 110px; }
+    .flow-label { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; border-radius: 6px; padding: 1px 8px; font-size: 11px; margin-bottom: 2px; }
+    .uml-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .uml-class-box { border: 2px solid #0284c7; border-radius: 10px; background: #ffffff; overflow: hidden; }
+    .uml-header { background: #e0f2fe; padding: 8px 12px; border-bottom: 2px solid #0284c7; }
+    .uml-layer { font-size: 10px; text-transform: uppercase; font-weight: 700; color: #0369a1; background: #bae6fd; padding: 1px 6px; border-radius: 4px; }
+    .uml-title { font-size: 14px; font-weight: 800; color: #0c4a6e; margin-top: 4px; }
+    .uml-section { padding: 8px 12px; border-bottom: 1px solid #e2e8f0; font-family: Consolas, monospace; font-size: 11.5px; color: #1e293b; }
+    .uml-section:last-child { border-bottom: none; }
+    .uml-member { margin: 3px 0; }
+    .uml-empty { color: #94a3b8; font-style: italic; font-size: 11px; }
+    .uml-relations { margin-top: 14px; padding-top: 10px; border-top: 1px dashed #cbd5e1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; }
+    .rel-badge { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 10px; color: #334155; }
+    pre { direction: ltr; text-align: left; background: #f1f5f9; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 12px; color: #334155; }
+  </style>
+</head>
+<body>
+  <main data-guide-overview>
+    <section class="card" data-guide-block="screen-flow">
+      <h2>1. תרשים זרימת מסכים (Screen Flow Diagram)</h2>
+      <div class="diagram-visual" dir="ltr"><div class="chips-row"><strong>Screens (5):</strong> <span class="screen-chip">BasicShapesPage</span><span class="screen-chip">GamePage</span><span class="screen-chip">GridAndChartsPage</span><span class="screen-chip">MainPage</span><span class="screen-chip">SignaturePage</span></div><div class="flow-grid"><div class="flow-edge"><span class="flow-node">AppShell</span><span class="flow-arrow"><span class="flow-label">Shell Tab / Flyout</span>&#8594;</span><span class="flow-node flow-target">BasicShapesPage</span></div><div class="flow-edge"><span class="flow-node">AppShell</span><span class="flow-arrow"><span class="flow-label">Shell Tab / Flyout</span>&#8594;</span><span class="flow-node flow-target">SignaturePage</span></div><div class="flow-edge"><span class="flow-node">AppShell</span><span class="flow-arrow"><span class="flow-label">Shell Tab / Flyout</span>&#8594;</span><span class="flow-node flow-target">GamePage</span></div><div class="flow-edge"><span class="flow-node">AppShell</span><span class="flow-arrow"><span class="flow-label">Shell Tab / Flyout</span>&#8594;</span><span class="flow-node flow-target">GridAndChartsPage</span></div></div></div>
+      <pre>flowchart TD
+  AppShell([&quot;AppShell (נקודת פתיחה וניווט)&quot;])
+  AppShell --&gt;|&quot;Shell Tab / Flyout&quot;| BasicShapesPage
+  AppShell --&gt;|&quot;Shell Tab / Flyout&quot;| SignaturePage
+  AppShell --&gt;|&quot;Shell Tab / Flyout&quot;| GamePage
+  AppShell --&gt;|&quot;Shell Tab / Flyout&quot;| GridAndChartsPage
+</pre>
+    </section>
+    <section class="card" data-guide-block="uml-diagram">
+      <h2>2. תרשים מחלקות (UML Class Diagram)</h2>
+      <div class="diagram-visual" dir="ltr"><div class="uml-grid"><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">AppShell</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">BasicShapesDrawable</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>Draw()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">GameCanvasDrawable</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>Draw()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">GridBoardDrawable</div></div><div class="uml-section"><div class="uml-member">+ RectF <strong>LastBoardBounds</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>Draw()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">SignatureDrawable</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>Draw()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">StatsBarChartDrawable</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>Draw()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">MauiBuilderExtensions</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>RegisterServices()</strong> : MauiAppBuilder</div><div class="uml-member">+ <strong>RegisterViewModels()</strong> : MauiAppBuilder</div><div class="uml-member">+ <strong>RegisterViews()</strong> : MauiAppBuilder</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">MainPage</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Models</span><div class="uml-title">DrawingStroke</div></div><div class="uml-section"><div class="uml-member">+ Color <strong>StrokeColor</strong></div><div class="uml-member">+ float <strong>StrokeSize</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>TryAddPoint()</strong> : bool</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">GameEngineService</div></div><div class="uml-section"><div class="uml-member">+ float <strong>FieldWidth</strong></div><div class="uml-member">+ float <strong>FieldHeight</strong></div><div class="uml-member">+ RectF <strong>PlayerRect</strong></div><div class="uml-member">+ int <strong>Score</strong></div><div class="uml-member">+ int <strong>Lives</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>Reset()</strong> : void</div><div class="uml-member">+ <strong>ResizeField()</strong> : void</div><div class="uml-member">+ <strong>MovePlayerToX()</strong> : void</div><div class="uml-member">+ <strong>SpawnItem()</strong> : void</div><div class="uml-member">+ <strong>StepFrame()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">GridGameService</div></div><div class="uml-section"><div class="uml-member">+ char <strong>CurrentTurn</strong></div><div class="uml-member">+ bool <strong>IsRoundOver</strong></div><div class="uml-member">+ int <strong>MoveCount</strong></div><div class="uml-member">+ int <strong>XWins</strong></div><div class="uml-member">+ int <strong>OWins</strong></div><div class="uml-member">+ int <strong>Draws</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>GetCell()</strong> : char</div><div class="uml-member">+ <strong>PlayMove()</strong> : GridMoveResult</div><div class="uml-member">+ <strong>ResetBoard()</strong> : void</div><div class="uml-member">+ <strong>ResetAllStats()</strong> : void</div><div class="uml-member">+ <strong>BuildChartEntries()</strong> : IReadOnlyList~BarChartEntry~</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">&lt;&lt;interface&gt;&gt; IGameEngineService</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">&lt;&lt;interface&gt;&gt; IGridGameService</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">&lt;&lt;interface&gt;&gt; IShapePaletteService</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">&lt;&lt;interface&gt;&gt; ISignatureService</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">ShapePaletteService</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>GetPalettes()</strong> : IReadOnlyList~CanvasThemePalette~</div><div class="uml-member">+ <strong>ClampStrokeSize()</strong> : float</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">SignatureService</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>ValidateSignature()</strong> : SignatureValidationResult</div><div class="uml-member">+ <strong>CalculateBoundingBox()</strong> : RectF</div><div class="uml-member">+ <strong>ExportSignatureSvg()</strong> : string</div><div class="uml-member">+ <strong>SaveSignatureSvgAsync()</strong> : Task~string~</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">ViewModels</span><div class="uml-title">BaseViewModel</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">ViewModels</span><div class="uml-title">BasicShapesViewModel</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">ViewModels</span><div class="uml-title">GameViewModel</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>UpdateFieldSize()</strong> : void</div><div class="uml-member">+ <strong>MovePlayer()</strong> : void</div><div class="uml-member">+ <strong>Tick()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">ViewModels</span><div class="uml-title">GridAndChartsViewModel</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>GetCell()</strong> : char</div><div class="uml-member">+ <strong>HandleBoardTap()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">ViewModels</span><div class="uml-title">SignatureViewModel</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>BeginStroke()</strong> : void</div><div class="uml-member">+ <strong>ExtendStroke()</strong> : void</div><div class="uml-member">+ <strong>EndStroke()</strong> : void</div><div class="uml-member">+ <strong>SaveSignatureAsync()</strong> : Task</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Views</span><div class="uml-title">BasicShapesPage</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Views</span><div class="uml-title">GamePage</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Views</span><div class="uml-title">GridAndChartsPage</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Views</span><div class="uml-title">SignaturePage</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">ArchitectureSmokeTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>TestHarness_WhenInitialized_PassesSanityCheck()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">BasicShapesTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>ShapePaletteService_GetPalettes_ReturnsAtLeastThreeDistinctPalettes()</strong> : void</div><div class="uml-member">+ <strong>ShapePaletteService_ClampStrokeSize_ClampsToAllowedBounds()</strong> : void</div><div class="uml-member">+ <strong>BasicShapesViewModel_InitialState_HasDefaultValuesAndResetDisabled()</strong> : void</div><div class="uml-member">+ <strong>IncreaseStrokeCommand_AtMaxStrokeSize_CannotExecute()</strong> : void</div><div class="uml-member">+ <strong>DecreaseStrokeCommand_AtMinStrokeSize_CannotExecute()</strong> : void</div><div class="uml-member">+ <strong>NextPaletteCommand_CyclesThroughPalettesAndRequestsRedraw()</strong> : void</div><div class="uml-member">+ <strong>ResetCommand_RestoresDefaultsAndDisablesItself()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">GameEngineTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>MovePlayerToX_ClampsPlayerWithinFieldBounds()</strong> : void</div><div class="uml-member">+ <strong>StepFrame_WhenStarCollidesWithPlayer_IncreasesScoreAndRemovesItem()</strong> : void</div><div class="uml-member">+ <strong>StepFrame_WhenThreeBombsHitPlayer_TriggersGameOver()</strong> : void</div><div class="uml-member">+ <strong>StepFrame_RemovesItemsFallingPastBottom()</strong> : void</div><div class="uml-member">+ <strong>GameViewModel_StartAndPauseCommands_ToggleCanExecuteCorrectly()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">GridAndChartsTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>MapPointToCell_InsideBoard_ReturnsExpectedRowAndColumn()</strong> : void</div><div class="uml-member">+ <strong>MapPointToCell_OutsideBoard_ReturnsNull()</strong> : void</div><div class="uml-member">+ <strong>PlayMove_WhenXCompletesTopRow_DetectsWinnerAndUpdatesChart()</strong> : void</div><div class="uml-member">+ <strong>PlayMove_OnOccupiedCell_IsRejected()</strong> : void</div><div class="uml-member">+ <strong>PlayMove_WhenBoardFullWithoutWinner_DetectsDraw()</strong> : void</div><div class="uml-member">+ <strong>GridAndChartsViewModel_CommandsUpdateCanExecuteAfterMoves()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">SignatureTests</div></div><div class="uml-section"><div class="uml-member">+ int <strong>SaveCallCount</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>ValidateSignature()</strong> : SignatureValidationResult</div><div class="uml-member">+ <strong>CalculateBoundingBox()</strong> : RectF</div><div class="uml-member">+ <strong>ExportSignatureSvg()</strong> : string</div><div class="uml-member">+ <strong>SaveSignatureSvgAsync()</strong> : Task~string~</div><div class="uml-member">+ <strong>ValidateSignature_WhenEmpty_ReturnsInvalid()</strong> : void</div><div class="uml-member">+ <strong>ValidateSignature_WhenTooShortTap_ReturnsInvalid()</strong> : void</div><div class="uml-member">+ <strong>ValidateSignature_WhenWideAndDetailed_ReturnsValidAndBoundingBox()</strong> : void</div><div class="uml-member">+ <strong>ExportSignatureSvg_GeneratesValidSvgPathMarkup()</strong> : void</div></div></div></div><div class="uml-relations"><strong>Relationships &amp; DI Wiring:</strong> <span class="rel-badge">AppShell &#9651;&#8212; inherits/implements <strong>Shell</strong></span><span class="rel-badge">BasicShapesDrawable &#9651;&#8212; inherits/implements <strong>IDrawable</strong></span><span class="rel-badge">BasicShapesDrawable &#8230;&gt; injects (DI) <strong>BasicShapesViewModel</strong></span><span class="rel-badge">GameCanvasDrawable &#9651;&#8212; inherits/implements <strong>IDrawable</strong></span><span class="rel-badge">GameCanvasDrawable &#8230;&gt; injects (DI) <strong>GameViewModel</strong></span><span class="rel-badge">GridBoardDrawable &#9651;&#8212; inherits/implements <strong>IDrawable</strong></span><span class="rel-badge">GridBoardDrawable &#8230;&gt; injects (DI) <strong>GridAndChartsViewModel</strong></span><span class="rel-badge">SignatureDrawable &#9651;&#8212; inherits/implements <strong>IDrawable</strong></span><span class="rel-badge">SignatureDrawable &#8230;&gt; injects (DI) <strong>SignatureViewModel</strong></span><span class="rel-badge">StatsBarChartDrawable &#9651;&#8212; inherits/implements <strong>IDrawable</strong></span><span class="rel-badge">StatsBarChartDrawable &#8230;&gt; injects (DI) <strong>GridAndChartsViewModel</strong></span><span class="rel-badge">MainPage &#9651;&#8212; inherits/implements <strong>ContentPage</strong></span><span class="rel-badge">DrawingStroke &#8230;&gt; injects (DI) <strong>Color</strong></span><span class="rel-badge">DrawingStroke &#8230;&gt; injects (DI) <strong>float</strong></span><span class="rel-badge">DrawingStroke &#8230;&gt; injects (DI) <strong>PointF</strong></span><span class="rel-badge">GameEngineService &#9651;&#8212; inherits/implements <strong>IGameEngineService</strong></span><span class="rel-badge">GridGameService &#9651;&#8212; inherits/implements <strong>IGridGameService</strong></span><span class="rel-badge">ShapePaletteService &#9651;&#8212; inherits/implements <strong>IShapePaletteService</strong></span><span class="rel-badge">SignatureService &#9651;&#8212; inherits/implements <strong>ISignatureService</strong></span><span class="rel-badge">BaseViewModel &#9651;&#8212; inherits/implements <strong>INotifyPropertyChanged</strong></span><span class="rel-badge">BasicShapesViewModel &#9651;&#8212; inherits/implements <strong>BaseViewModel</strong></span><span class="rel-badge">BasicShapesViewModel &#8230;&gt; injects (DI) <strong>IShapePaletteService</strong></span><span class="rel-badge">GameViewModel &#9651;&#8212; inherits/implements <strong>BaseViewModel</strong></span><span class="rel-badge">GameViewModel &#8230;&gt; injects (DI) <strong>IGameEngineService</strong></span><span class="rel-badge">GridAndChartsViewModel &#9651;&#8212; inherits/implements <strong>BaseViewModel</strong></span><span class="rel-badge">GridAndChartsViewModel &#8230;&gt; injects (DI) <strong>IGridGameService</strong></span><span class="rel-badge">SignatureViewModel &#9651;&#8212; inherits/implements <strong>BaseViewModel</strong></span><span class="rel-badge">SignatureViewModel &#8230;&gt; injects (DI) <strong>ISignatureService</strong></span><span class="rel-badge">BasicShapesPage &#9651;&#8212; inherits/implements <strong>ContentPage</strong></span><span class="rel-badge">BasicShapesPage &#8230;&gt; injects (DI) <strong>BasicShapesViewModel</strong></span><span class="rel-badge">GamePage &#9651;&#8212; inherits/implements <strong>ContentPage</strong></span><span class="rel-badge">GamePage &#8230;&gt; injects (DI) <strong>GameViewModel</strong></span><span class="rel-badge">GridAndChartsPage &#9651;&#8212; inherits/implements <strong>ContentPage</strong></span><span class="rel-badge">GridAndChartsPage &#8230;&gt; injects (DI) <strong>GridAndChartsViewModel</strong></span><span class="rel-badge">SignaturePage &#9651;&#8212; inherits/implements <strong>ContentPage</strong></span><span class="rel-badge">SignaturePage &#8230;&gt; injects (DI) <strong>SignatureViewModel</strong></span></div></div>
+      <pre>classDiagram
+  direction TB
+  class AppShell {
+  }
+  class BasicShapesDrawable {
+    +Draw() void
+  }
+  class GameCanvasDrawable {
+    +Draw() void
+  }
+  class GridBoardDrawable {
+    +RectF LastBoardBounds
+    +Draw() void
+  }
+  class SignatureDrawable {
+    +Draw() void
+  }
+  class StatsBarChartDrawable {
+    +Draw() void
+  }
+  class MauiBuilderExtensions {
+    +RegisterServices() MauiAppBuilder
+    +RegisterViewModels() MauiAppBuilder
+    +RegisterViews() MauiAppBuilder
+  }
+  class MainPage {
+  }
+  class DrawingStroke {
+    +Color StrokeColor
+    +float StrokeSize
+    +TryAddPoint() bool
+  }
+  class GameEngineService {
+    +float FieldWidth
+    +float FieldHeight
+    +RectF PlayerRect
+    +int Score
+    +int Lives
+    +Reset() void
+    +ResizeField() void
+    +MovePlayerToX() void
+    +SpawnItem() void
+    +StepFrame() void
+  }
+  class GridGameService {
+    +char CurrentTurn
+    +bool IsRoundOver
+    +int MoveCount
+    +int XWins
+    +int OWins
+    +int Draws
+    +GetCell() char
+    +PlayMove() GridMoveResult
+    +ResetBoard() void
+    +ResetAllStats() void
+    +BuildChartEntries() IReadOnlyList~BarChartEntry~
+  }
+  class IGameEngineService {
+    &lt;&lt;interface&gt;&gt;
+  }
+  class IGridGameService {
+    &lt;&lt;interface&gt;&gt;
+  }
+  class IShapePaletteService {
+    &lt;&lt;interface&gt;&gt;
+  }
+  class ISignatureService {
+    &lt;&lt;interface&gt;&gt;
+  }
+  class ShapePaletteService {
+    +GetPalettes() IReadOnlyList~CanvasThemePalette~
+    +ClampStrokeSize() float
+  }
+  class SignatureService {
+    +ValidateSignature() SignatureValidationResult
+    +CalculateBoundingBox() RectF
+    +ExportSignatureSvg() string
+    +SaveSignatureSvgAsync() Task~string~
+  }
+  class BaseViewModel {
+  }
+  class BasicShapesViewModel {
+  }
+  class GameViewModel {
+    +UpdateFieldSize() void
+    +MovePlayer() void
+    +Tick() void
+  }
+  class GridAndChartsViewModel {
+    +GetCell() char
+    +HandleBoardTap() void
+  }
+  class SignatureViewModel {
+    +BeginStroke() void
+    +ExtendStroke() void
+    +EndStroke() void
+    +SaveSignatureAsync() Task
+  }
+  class BasicShapesPage {
+  }
+  class GamePage {
+  }
+  class GridAndChartsPage {
+  }
+  class SignaturePage {
+  }
+  class ArchitectureSmokeTests {
+    +TestHarness_WhenInitialized_PassesSanityCheck() void
+  }
+  class BasicShapesTests {
+    +ShapePaletteService_GetPalettes_ReturnsAtLeastThreeDistinctPalettes() void
+    +ShapePaletteService_ClampStrokeSize_ClampsToAllowedBounds() void
+    +BasicShapesViewModel_InitialState_HasDefaultValuesAndResetDisabled() void
+    +IncreaseStrokeCommand_AtMaxStrokeSize_CannotExecute() void
+    +DecreaseStrokeCommand_AtMinStrokeSize_CannotExecute() void
+    +NextPaletteCommand_CyclesThroughPalettesAndRequestsRedraw() void
+    +ResetCommand_RestoresDefaultsAndDisablesItself() void
+  }
+  class GameEngineTests {
+    +MovePlayerToX_ClampsPlayerWithinFieldBounds() void
+    +StepFrame_WhenStarCollidesWithPlayer_IncreasesScoreAndRemovesItem() void
+    +StepFrame_WhenThreeBombsHitPlayer_TriggersGameOver() void
+    +StepFrame_RemovesItemsFallingPastBottom() void
+    +GameViewModel_StartAndPauseCommands_ToggleCanExecuteCorrectly() void
+  }
+  class GridAndChartsTests {
+    +MapPointToCell_InsideBoard_ReturnsExpectedRowAndColumn() void
+    +MapPointToCell_OutsideBoard_ReturnsNull() void
+    +PlayMove_WhenXCompletesTopRow_DetectsWinnerAndUpdatesChart() void
+    +PlayMove_OnOccupiedCell_IsRejected() void
+    +PlayMove_WhenBoardFullWithoutWinner_DetectsDraw() void
+    +GridAndChartsViewModel_CommandsUpdateCanExecuteAfterMoves() void
+  }
+  class SignatureTests {
+    +int SaveCallCount
+    +ValidateSignature() SignatureValidationResult
+    +CalculateBoundingBox() RectF
+    +ExportSignatureSvg() string
+    +SaveSignatureSvgAsync() Task~string~
+    +ValidateSignature_WhenEmpty_ReturnsInvalid() void
+    +ValidateSignature_WhenTooShortTap_ReturnsInvalid() void
+    +ValidateSignature_WhenWideAndDetailed_ReturnsValidAndBoundingBox() void
+    +ExportSignatureSvg_GeneratesValidSvgPathMarkup() void
+  }
+  IDrawable &lt;|-- BasicShapesDrawable
+  BasicShapesDrawable ..&gt; BasicShapesViewModel : DI
+  IDrawable &lt;|-- GameCanvasDrawable
+  GameCanvasDrawable ..&gt; GameViewModel : DI
+  IDrawable &lt;|-- GridBoardDrawable
+  GridBoardDrawable ..&gt; GridAndChartsViewModel : DI
+  IDrawable &lt;|-- SignatureDrawable
+  SignatureDrawable ..&gt; SignatureViewModel : DI
+  IDrawable &lt;|-- StatsBarChartDrawable
+  StatsBarChartDrawable ..&gt; GridAndChartsViewModel : DI
+  ContentPage &lt;|-- MainPage
+  IGameEngineService &lt;|-- GameEngineService
+  IGridGameService &lt;|-- GridGameService
+  IShapePaletteService &lt;|-- ShapePaletteService
+  ISignatureService &lt;|-- SignatureService
+  INotifyPropertyChanged &lt;|-- BaseViewModel
+  BaseViewModel &lt;|-- BasicShapesViewModel
+  BasicShapesViewModel ..&gt; IShapePaletteService : DI
+  BaseViewModel &lt;|-- GameViewModel
+  GameViewModel ..&gt; IGameEngineService : DI
+  BaseViewModel &lt;|-- GridAndChartsViewModel
+  GridAndChartsViewModel ..&gt; IGridGameService : DI
+  BaseViewModel &lt;|-- SignatureViewModel
+  SignatureViewModel ..&gt; ISignatureService : DI
+  ContentPage &lt;|-- BasicShapesPage
+  BasicShapesPage ..&gt; BasicShapesViewModel : DI
+  ContentPage &lt;|-- GamePage
+  GamePage ..&gt; GameViewModel : DI
+  ContentPage &lt;|-- GridAndChartsPage
+  GridAndChartsPage ..&gt; GridAndChartsViewModel : DI
+  ContentPage &lt;|-- SignaturePage
+  SignaturePage ..&gt; SignatureViewModel : DI
+</pre>
+    </section>
+  </main>
+</body>
+</html>

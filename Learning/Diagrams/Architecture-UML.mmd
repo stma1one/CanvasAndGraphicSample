@@ -1,0 +1,176 @@
+classDiagram
+  direction TB
+  class AppShell {
+  }
+  class BasicShapesDrawable {
+    +Draw() void
+  }
+  class GameCanvasDrawable {
+    +Draw() void
+  }
+  class GridBoardDrawable {
+    +RectF LastBoardBounds
+    +Draw() void
+  }
+  class SignatureDrawable {
+    +Draw() void
+  }
+  class StatsBarChartDrawable {
+    +Draw() void
+  }
+  class MauiBuilderExtensions {
+    +RegisterServices() MauiAppBuilder
+    +RegisterViewModels() MauiAppBuilder
+    +RegisterViews() MauiAppBuilder
+  }
+  class MainPage {
+  }
+  class DrawingStroke {
+    +Color StrokeColor
+    +float StrokeSize
+    +TryAddPoint() bool
+  }
+  class GameEngineService {
+    +float FieldWidth
+    +float FieldHeight
+    +RectF PlayerRect
+    +int Score
+    +int Lives
+    +Reset() void
+    +ResizeField() void
+    +MovePlayerToX() void
+    +SpawnItem() void
+    +StepFrame() void
+  }
+  class GridGameService {
+    +char CurrentTurn
+    +bool IsRoundOver
+    +int MoveCount
+    +int XWins
+    +int OWins
+    +int Draws
+    +GetCell() char
+    +PlayMove() GridMoveResult
+    +ResetBoard() void
+    +ResetAllStats() void
+    +BuildChartEntries() IReadOnlyList~BarChartEntry~
+  }
+  class IGameEngineService {
+    <<interface>>
+  }
+  class IGridGameService {
+    <<interface>>
+  }
+  class IShapePaletteService {
+    <<interface>>
+  }
+  class ISignatureService {
+    <<interface>>
+  }
+  class ShapePaletteService {
+    +GetPalettes() IReadOnlyList~CanvasThemePalette~
+    +ClampStrokeSize() float
+  }
+  class SignatureService {
+    +ValidateSignature() SignatureValidationResult
+    +CalculateBoundingBox() RectF
+    +ExportSignatureSvg() string
+    +SaveSignatureSvgAsync() Task~string~
+  }
+  class BaseViewModel {
+  }
+  class BasicShapesViewModel {
+  }
+  class GameViewModel {
+    +UpdateFieldSize() void
+    +MovePlayer() void
+    +Tick() void
+  }
+  class GridAndChartsViewModel {
+    +GetCell() char
+    +HandleBoardTap() void
+  }
+  class SignatureViewModel {
+    +BeginStroke() void
+    +ExtendStroke() void
+    +EndStroke() void
+    +SaveSignatureAsync() Task
+  }
+  class BasicShapesPage {
+  }
+  class GamePage {
+  }
+  class GridAndChartsPage {
+  }
+  class SignaturePage {
+  }
+  class ArchitectureSmokeTests {
+    +TestHarness_WhenInitialized_PassesSanityCheck() void
+  }
+  class BasicShapesTests {
+    +ShapePaletteService_GetPalettes_ReturnsAtLeastThreeDistinctPalettes() void
+    +ShapePaletteService_ClampStrokeSize_ClampsToAllowedBounds() void
+    +BasicShapesViewModel_InitialState_HasDefaultValuesAndResetDisabled() void
+    +IncreaseStrokeCommand_AtMaxStrokeSize_CannotExecute() void
+    +DecreaseStrokeCommand_AtMinStrokeSize_CannotExecute() void
+    +NextPaletteCommand_CyclesThroughPalettesAndRequestsRedraw() void
+    +ResetCommand_RestoresDefaultsAndDisablesItself() void
+  }
+  class GameEngineTests {
+    +MovePlayerToX_ClampsPlayerWithinFieldBounds() void
+    +StepFrame_WhenStarCollidesWithPlayer_IncreasesScoreAndRemovesItem() void
+    +StepFrame_WhenThreeBombsHitPlayer_TriggersGameOver() void
+    +StepFrame_RemovesItemsFallingPastBottom() void
+    +GameViewModel_StartAndPauseCommands_ToggleCanExecuteCorrectly() void
+  }
+  class GridAndChartsTests {
+    +MapPointToCell_InsideBoard_ReturnsExpectedRowAndColumn() void
+    +MapPointToCell_OutsideBoard_ReturnsNull() void
+    +PlayMove_WhenXCompletesTopRow_DetectsWinnerAndUpdatesChart() void
+    +PlayMove_OnOccupiedCell_IsRejected() void
+    +PlayMove_WhenBoardFullWithoutWinner_DetectsDraw() void
+    +GridAndChartsViewModel_CommandsUpdateCanExecuteAfterMoves() void
+  }
+  class SignatureTests {
+    +int SaveCallCount
+    +ValidateSignature() SignatureValidationResult
+    +CalculateBoundingBox() RectF
+    +ExportSignatureSvg() string
+    +SaveSignatureSvgAsync() Task~string~
+    +ValidateSignature_WhenEmpty_ReturnsInvalid() void
+    +ValidateSignature_WhenTooShortTap_ReturnsInvalid() void
+    +ValidateSignature_WhenWideAndDetailed_ReturnsValidAndBoundingBox() void
+    +ExportSignatureSvg_GeneratesValidSvgPathMarkup() void
+  }
+  IDrawable <|-- BasicShapesDrawable
+  BasicShapesDrawable ..> BasicShapesViewModel : DI
+  IDrawable <|-- GameCanvasDrawable
+  GameCanvasDrawable ..> GameViewModel : DI
+  IDrawable <|-- GridBoardDrawable
+  GridBoardDrawable ..> GridAndChartsViewModel : DI
+  IDrawable <|-- SignatureDrawable
+  SignatureDrawable ..> SignatureViewModel : DI
+  IDrawable <|-- StatsBarChartDrawable
+  StatsBarChartDrawable ..> GridAndChartsViewModel : DI
+  ContentPage <|-- MainPage
+  IGameEngineService <|-- GameEngineService
+  IGridGameService <|-- GridGameService
+  IShapePaletteService <|-- ShapePaletteService
+  ISignatureService <|-- SignatureService
+  INotifyPropertyChanged <|-- BaseViewModel
+  BaseViewModel <|-- BasicShapesViewModel
+  BasicShapesViewModel ..> IShapePaletteService : DI
+  BaseViewModel <|-- GameViewModel
+  GameViewModel ..> IGameEngineService : DI
+  BaseViewModel <|-- GridAndChartsViewModel
+  GridAndChartsViewModel ..> IGridGameService : DI
+  BaseViewModel <|-- SignatureViewModel
+  SignatureViewModel ..> ISignatureService : DI
+  ContentPage <|-- BasicShapesPage
+  BasicShapesPage ..> BasicShapesViewModel : DI
+  ContentPage <|-- GamePage
+  GamePage ..> GameViewModel : DI
+  ContentPage <|-- GridAndChartsPage
+  GridAndChartsPage ..> GridAndChartsViewModel : DI
+  ContentPage <|-- SignaturePage
+  SignaturePage ..> SignatureViewModel : DI

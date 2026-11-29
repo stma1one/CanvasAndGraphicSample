@@ -80,7 +80,7 @@ def highlight_code(code: str, name: str, attrs: str) -> str:
         if has_added
         else ""
     )
-    body = "\n".join(rendered_lines)
+    body = "".join(rendered_lines)
     return (
         f'<div class="code-block" dir="ltr">'
         f'<div class="code-header"><span class="code-lang">{lang.upper()}</span>{legend}</div>'
@@ -356,14 +356,13 @@ def build_html(
   }}
 
   .code-block {{
-    margin: 10px 0 12px 0;
+    margin: 8px 0 10px 0;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
     overflow: hidden;
     background: #f8fafc;
     direction: ltr;
     text-align: left;
-    break-inside: avoid;
   }}
   .code-header {{
     display: flex;
@@ -430,10 +429,13 @@ def build_html(
   }}
   table {{
     width: 100%;
+    max-width: 100%;
     border-collapse: collapse;
-    table-layout: fixed;
-    font-size: 8.8pt;
+    table-layout: auto;
+    font-size: 8.5pt;
     background: #ffffff;
+    break-inside: auto;
+    page-break-inside: auto;
   }}
   thead {{
     display: table-header-group;
@@ -447,17 +449,31 @@ def build_html(
     color: #ffffff;
     font-weight: 600;
     text-align: right;
-    padding: 6px 8px;
+    padding: 5px 6px;
     border: 1px solid #334155;
-    word-wrap: break-word;
-    overflow-wrap: anywhere;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: normal;
+    hyphens: none;
   }}
   td {{
-    padding: 6px 8px;
+    padding: 5px 6px;
     border: 1px solid #cbd5e1;
     vertical-align: top;
-    word-wrap: break-word;
-    overflow-wrap: anywhere;
+    word-break: normal;
+    overflow-wrap: normal;
+    hyphens: none;
+  }}
+  table code,
+  th.identifier-cell,
+  td.identifier-cell {{
+    font-size: 7.5pt;
+    padding: 1px 4px;
+    white-space: nowrap;
+    word-break: keep-all;
+    overflow-wrap: normal;
+    direction: ltr;
+    unicode-bidi: isolate;
   }}
   tbody tr:nth-child(even) {{
     background: #f8fafc;
@@ -532,6 +548,59 @@ def build_html(
   <main>
     {html_body}
   </main>
+  <script>
+    (function setupA4TableAutoFit() {{
+      const A4_PRINT_WIDTH = 688;
+      const identPattern = /^[A-Za-z_][A-Za-z0-9_.*<>()\\[\\],-]*$/;
+
+      function fitTablesForA4Print() {{
+        for (const table of document.querySelectorAll('table')) {{
+          table.style.zoom = '';
+          table.style.fontSize = '';
+
+          for (const cell of table.querySelectorAll('th, td')) {{
+            cell.style.padding = '';
+            const raw = (cell.textContent || '').trim();
+            if (raw && !/\\s/.test(raw) && identPattern.test(raw) && cell.children.length === 0) {{
+              cell.classList.add('identifier-cell');
+            }}
+          }}
+          for (const codeEl of table.querySelectorAll('code')) {{
+            codeEl.style.fontSize = '';
+            codeEl.style.padding = '';
+          }}
+
+          const parentWidth = table.parentElement ? table.parentElement.clientWidth : A4_PRINT_WIDTH;
+          const maxWidth = Math.min(parentWidth || A4_PRINT_WIDTH, A4_PRINT_WIDTH);
+          let measuredWidth = Math.max(table.scrollWidth, Math.ceil(table.getBoundingClientRect().width));
+
+          if (measuredWidth > maxWidth) {{
+            table.style.fontSize = '7.5pt';
+            for (const cell of table.querySelectorAll('th, td')) {{
+              cell.style.padding = '4px 4px';
+            }}
+            for (const codeEl of table.querySelectorAll('code')) {{
+              codeEl.style.fontSize = '6.8pt';
+              codeEl.style.padding = '1px 3px';
+            }}
+            measuredWidth = Math.max(table.scrollWidth, Math.ceil(table.getBoundingClientRect().width));
+          }}
+
+          if (measuredWidth > maxWidth) {{
+            const scale = Math.max(0.45, (maxWidth - 6) / measuredWidth);
+            table.style.zoom = scale.toFixed(3);
+          }}
+        }}
+      }}
+
+      fitTablesForA4Print();
+      if (document.fonts && document.fonts.ready) {{
+        document.fonts.ready.then(fitTablesForA4Print);
+      }}
+      window.addEventListener('load', fitTablesForA4Print);
+      window.addEventListener('beforeprint', fitTablesForA4Print);
+    }})();
+  </script>
 </body>
 </html>
 """
@@ -552,27 +621,81 @@ def render_and_validate(html_path: Path, pdf_path: Path) -> dict:
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page = browser.new_page(viewport={"width": 794, "height": 1123})
+        # Exact A4 printable width (210mm - 2 * 14mm margin = 182mm ~= 688px at 96 DPI)
+        page = browser.new_page(viewport={"width": 688, "height": 1000}, device_scale_factor=1)
         page.goto(html_path.resolve().as_uri(), wait_until="networkidle")
+        page.emulate_media(media="print")
+        page.evaluate("() => (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve()")
+        page.evaluate("() => { window.dispatchEvent(new Event('beforeprint')); }")
 
-        # Audit horizontal overflow on tables, code blocks, and body
+        # Audit horizontal overflow, table column clipping, and unbroken identifiers inside table cells (v1.5.3 gate)
         overflows = page.evaluate(
             """() => {
                 const issues = [];
-                const docWidth = document.documentElement.clientWidth;
-                document.querySelectorAll('table, .code-block, pre').forEach((el, idx) => {
+                const viewportWidth = document.documentElement.clientWidth || 688;
+
+                function countVisualLines(rectList) {
+                    const lineTops = [];
+                    for (const r of rectList) {
+                        if (r.width < 0.5 || r.height < 0.5) continue;
+                        if (!lineTops.some(top => Math.abs(top - r.top) <= 2.5)) {
+                            lineTops.push(r.top);
+                        }
+                    }
+                    return lineTops.length;
+                }
+
+                document.querySelectorAll('.code-block, pre').forEach((el, idx) => {
                     const rect = el.getBoundingClientRect();
-                    if (el.scrollWidth > el.clientWidth + 2 || rect.width > docWidth + 2) {
+                    if (el.scrollWidth > el.clientWidth + 2 || rect.width > viewportWidth + 2) {
                         issues.push({
+                            kind: 'code-overflow',
                             tag: el.tagName,
-                            className: el.className,
                             index: idx,
                             scrollWidth: el.scrollWidth,
-                            clientWidth: el.clientWidth,
-                            rectWidth: Math.round(rect.width)
+                            clientWidth: el.clientWidth
                         });
                     }
                 });
+
+                const reportedWraps = new Set();
+                for (const table of document.querySelectorAll('table')) {
+                    const tableRect = table.getBoundingClientRect();
+                    if (tableRect.width > viewportWidth + 2 || tableRect.right > viewportWidth + 2 || tableRect.left < -2) {
+                        issues.push({
+                            kind: 'table-column-clipped',
+                            message: `Table exceeds A4 printable width (${Math.round(tableRect.width)}px > ${viewportWidth}px)`
+                        });
+                    }
+
+                    for (const cell of table.querySelectorAll('th, td')) {
+                        const cellRect = cell.getBoundingClientRect();
+                        const cellText = (cell.textContent || '').trim();
+                        if (cell.scrollWidth > cell.clientWidth + 2 || cellRect.right > viewportWidth + 2 || cellRect.left < -2) {
+                            issues.push({
+                                kind: 'table-column-clipped',
+                                message: `Table ${cell.tagName.toLowerCase()} clipped: '${cellText.slice(0, 60)}'`
+                            });
+                        }
+
+                        for (const codeEl of cell.querySelectorAll('code')) {
+                            const codeText = (codeEl.textContent || '').trim();
+                            if (!codeText || /\\s/.test(codeText)) continue;
+                            const range = document.createRange();
+                            range.selectNodeContents(codeEl);
+                            if (countVisualLines(range.getClientRects()) > 1) {
+                                const key = 'code:' + codeText;
+                                if (!reportedWraps.has(key)) {
+                                    reportedWraps.add(key);
+                                    issues.push({
+                                        kind: 'broken-identifier-in-table',
+                                        message: `Identifier '${codeText}' wrapped across multiple lines inside a table cell`
+                                    });
+                                }
+                            }
+                        }
+                    }
+                }
                 return issues;
             }"""
         )

@@ -1,0 +1,23 @@
+{
+  "screen": "04-Grid-Charts-Sequence-Flow",
+  "mockup": "C:\\Users\\Owner\\source\\repos\\CanvasAndGraphicSample\\Learning\\Mockups\\04-Grid-Charts-Sequence-Flow.html",
+  "overview": "C:\\Users\\Owner\\source\\repos\\CanvasAndGraphicSample\\Learning\\Images\\04-Grid-Charts-Sequence-Flow-overview.png",
+  "blocks": [
+    {
+      "name": "block1",
+      "path": "C:\\Users\\Owner\\source\\repos\\CanvasAndGraphicSample\\Learning\\Images\\04-Grid-Charts-Sequence-Flow-block1-block1.png"
+    },
+    {
+      "name": "block2",
+      "path": "C:\\Users\\Owner\\source\\repos\\CanvasAndGraphicSample\\Learning\\Images\\04-Grid-Charts-Sequence-Flow-block2-block2.png"
+    },
+    {
+      "name": "block3",
+      "path": "C:\\Users\\Owner\\source\\repos\\CanvasAndGraphicSample\\Learning\\Images\\04-Grid-Charts-Sequence-Flow-block3-block3.png"
+    }
+  ],
+  "viewport": {
+    "width": 1120,
+    "height": 900
+  }
+}

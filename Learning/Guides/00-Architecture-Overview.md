@@ -35,15 +35,17 @@
 
 ## 3. תרשים מחלקות (UML Class Diagram)
 
-תרשים זה ממפה את הקשרים בין כל המסכים (`Views`), ה-`ViewModels`, השירותים (`Services`), המודלים (`Models`) ומחלקות הציור (`IDrawable`):
+תרשים זה ממפה את המחלקות והקשרים בפרויקט בשני לוחות מסודרים (כדי שאף מחלקה לא תיחתך בין עמודים):
 
-![תרשים מחלקות UML של הפרויקט](../Images/Architecture-UML.png)
+![תרשים מחלקות UML (חלק א') — Models ו-Services](../Images/Architecture-UML.png)
+
+![תרשים מחלקות UML (חלק ב') — ViewModels, Drawables, Views וקשרי DI](../Images/Architecture-UML-UI.png)
 
 ---
 
 ## 4. איך לעבוד עם ענפי ה-Git (`Branches`) והמסמכים?
 
-- **ענף `main` (סביבת העבודה של התלמיד):** מכיל פרויקט MAUI נקי יחד עם כל המדריכים ב-PDF (`Docs/`), כל המשימות ב-PDF (`Docs/Assignments/`), וכל קבצי המקור ב-Markdown ותרשימי הארכיטקטורה (`Learning/`).
+- **ענף `main` (סביבת העבודה של התלמיד):** מכיל פרויקט MAUI נקי יחד עם כל המדריכים ב-PDF (`CanvasAndGraphicSample/Docs/`), כל המשימות ב-PDF (`CanvasAndGraphicSample/Docs/Assignments/`), וכל קבצי המקור ב-Markdown ותרשימי הארכיטקטורה (`Learning/`).
 - **ענפי הדוגמה המצטברים (לצפייה והשוואה):**
   1. `01-architecture-and-basic-shapes` — תשתית MVVM, DI Extensions, Flyout וצורות 2D בסיסיות.
   2. `02-touch-drawing-and-signature` — אינטראקציית מגע, ציור חופשי וחתימה דיגיטלית.

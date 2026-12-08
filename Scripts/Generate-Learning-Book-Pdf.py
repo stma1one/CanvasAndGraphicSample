@@ -192,7 +192,7 @@ def generate_html_document(combined_md: str, project_info: dict, learning_dir: P
       size: A4;
       margin: 16mm 14mm 18mm 14mm;
       @bottom-left {{
-        content: "ספר למידה והנדסה — .NET MAUI K-12";
+        content: "נכתב על ידי טל סימון · tal.simon@gmail.com";
         font-family: 'Assistant', sans-serif;
         font-size: 8.5pt;
         color: #64748b;
@@ -442,23 +442,35 @@ def generate_html_document(combined_md: str, project_info: dict, learning_dir: P
       unicode-bidi: normal;
     }}
 
-    /* Tables */
+    /* Tables — Print-Safe, No Clipped Columns, No Mid-Identifier Line Breaks */
     table {{
       width: 100%;
+      max-width: 100%;
       border-collapse: collapse;
       margin: 14px 0;
       font-size: 8.5pt;
+      table-layout: auto;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }}
+
+    thead {{
+      display: table-header-group;
+    }}
+
+    tr {{
       break-inside: avoid;
       page-break-inside: avoid;
     }}
 
     th, td {{
-      padding: 6px 7px;
+      padding: 5px 6px;
       border: 1px solid var(--border);
       text-align: right;
       vertical-align: middle;
       word-break: normal;
-      overflow-wrap: break-word;
+      overflow-wrap: normal;
+      hyphens: none;
     }}
 
     th {{
@@ -466,18 +478,23 @@ def generate_html_document(combined_md: str, project_info: dict, learning_dir: P
       font-weight: 700;
       color: #0f172a;
       font-size: 8.5pt;
-      white-space: nowrap;
+      white-space: normal;
     }}
 
     tr:nth-child(even) {{
       background: #f8fafc;
     }}
 
-    table code {{
+    table code,
+    th.identifier-cell,
+    td.identifier-cell {{
       font-size: 7.5pt;
-      padding: 1px 3px;
-      word-break: break-word;
-      white-space: normal;
+      padding: 1px 4px;
+      white-space: nowrap;
+      word-break: keep-all;
+      overflow-wrap: normal;
+      direction: ltr;
+      unicode-bidi: isolate;
     }}
 
     /* Callouts / Alerts */
@@ -556,21 +573,54 @@ def generate_html_document(combined_md: str, project_info: dict, learning_dir: P
       margin: 24px 0;
     }}
 
+    /* Author Watermark — repeats on every printed page */
+    .page-watermark {{
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-32deg);
+      font-family: 'Assistant', 'Segoe UI', Arial, sans-serif;
+      font-size: 26pt;
+      font-weight: 800;
+      color: rgba(15, 23, 42, 0.065);
+      text-align: center;
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+      z-index: 9999;
+      line-height: 1.35;
+      direction: rtl;
+    }}
+
+    .page-watermark .wm-email {{
+      display: block;
+      font-size: 18pt;
+      font-weight: 700;
+      direction: ltr;
+    }}
+
     {pygments_css}
   </style>
 </head>
 <body>
 
+  <!-- Author Watermark -->
+  <div class="page-watermark" aria-hidden="true">
+    נכתב על ידי טל סימון
+    <span class="wm-email">tal.simon@gmail.com</span>
+  </div>
+
   <!-- Cover Page -->
   <div class="cover-page">
     <div class="cover-badge">תיעוד הנדסי ומדריך למידה מלא</div>
     <div class="cover-title">MAUI Learning Book</div>
-    <div class="cover-subtitle">ספר הלמידה, הארכיטקטורה והפיתוח המודרך ב-.NET MAUI</div>
+    <div class="cover-subtitle">ספר הלמידה, הארכיטקטורה והפיתוח המודרך בגרפיקה ו-Canvas ב-.NET MAUI</div>
     <div class="cover-divider"></div>
     <div class="cover-meta">
-      <p><strong>פרויקט יישום:</strong> {app_name} (.NET MAUI & SQLite)</p>
-      <p><strong>ארכיטקטורה:</strong> MVVM, Service Layer & Repository Pattern</p>
-      <p><strong>טכנולוגיות:</strong> C# 12, .NET 10, XAML, SQLite-net-pcl, xUnit</p>
+      <p><strong>מחבר:</strong> טל סימון (tal.simon@gmail.com)</p>
+      <p><strong>פרויקט יישום:</strong> {app_name} (.NET 10 MAUI &amp; Graphics)</p>
+      <p><strong>ארכיטקטורה:</strong> Vanilla C# MVVM, DI, Services &amp; IDrawable</p>
+      <p><strong>טכנולוגיות:</strong> C#, .NET 10 MAUI, Microsoft.Maui.Graphics, XAML, xUnit v3</p>
       <p><strong>שנת לימודים:</strong> 2026</p>
     </div>
   </div>
@@ -580,6 +630,59 @@ def generate_html_document(combined_md: str, project_info: dict, learning_dir: P
     {html_body}
   </div>
 
+  <script>
+    (function setupA4TableAutoFit() {{
+      const A4_PRINT_WIDTH = 688; // A4 (210mm) - 2 * 14mm margin = 182mm (~688px at 96 DPI)
+      const identPattern = /^[A-Za-z_][A-Za-z0-9_.*<>()\\[\\],-]*$/;
+
+      function fitTablesForA4Print() {{
+        for (const table of document.querySelectorAll('table')) {{
+          table.style.zoom = '';
+          table.style.fontSize = '';
+
+          for (const cell of table.querySelectorAll('th, td')) {{
+            cell.style.padding = '';
+            const raw = (cell.textContent || '').trim();
+            if (raw && !/\\s/.test(raw) && identPattern.test(raw) && cell.children.length === 0) {{
+              cell.classList.add('identifier-cell');
+            }}
+          }}
+          for (const codeEl of table.querySelectorAll('code')) {{
+            codeEl.style.fontSize = '';
+            codeEl.style.padding = '';
+          }}
+
+          const parentWidth = table.parentElement ? table.parentElement.clientWidth : A4_PRINT_WIDTH;
+          const maxWidth = Math.min(parentWidth || A4_PRINT_WIDTH, A4_PRINT_WIDTH);
+          let measuredWidth = Math.max(table.scrollWidth, Math.ceil(table.getBoundingClientRect().width));
+
+          if (measuredWidth > maxWidth) {{
+            table.style.fontSize = '7.5pt';
+            for (const cell of table.querySelectorAll('th, td')) {{
+              cell.style.padding = '4px 4px';
+            }}
+            for (const codeEl of table.querySelectorAll('code')) {{
+              codeEl.style.fontSize = '6.8pt';
+              codeEl.style.padding = '1px 3px';
+            }}
+            measuredWidth = Math.max(table.scrollWidth, Math.ceil(table.getBoundingClientRect().width));
+          }}
+
+          if (measuredWidth > maxWidth) {{
+            const scale = Math.max(0.45, (maxWidth - 6) / measuredWidth);
+            table.style.zoom = scale.toFixed(3);
+          }}
+        }}
+      }}
+
+      fitTablesForA4Print();
+      if (document.fonts && document.fonts.ready) {{
+        document.fonts.ready.then(fitTablesForA4Print);
+      }}
+      window.addEventListener('load', fitTablesForA4Print);
+      window.addEventListener('beforeprint', fitTablesForA4Print);
+    }})();
+  </script>
 </body>
 </html>"""
 

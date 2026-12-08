@@ -93,15 +93,47 @@ def highlight_code(code, name, attrs):
     from pygments.formatters import HtmlFormatter
 
     lang = (name or "").strip().lower()
+    if lang == "mermaid":
+        return ""
     if not lang:
         lang = "text"
     try:
-        lexer = get_lexer_by_name(lang, stripall=True)
+        lexer = get_lexer_by_name(lang, stripall=False)
     except Exception:
         lexer = TextLexer()
     formatter = HtmlFormatter(nowrap=True, style="friendly")
-    highlighted = highlight(code, lexer, formatter)
-    return f'<div class="code-block" dir="ltr"><div class="code-header"><span class="code-lang">{lang.upper()}</span></div><pre class="highlight"><code>{highlighted}</code></pre></div>'
+    add_marker_re = re.compile(r"(?:\s*//\s*\[\+\]\s*|\s*<!--\s*\[\+\]\s*-->\s*)$")
+    lines = code.splitlines()
+    has_added = False
+    rendered_lines = []
+    for raw_line in lines:
+        is_added = bool(add_marker_re.search(raw_line))
+        clean_line = add_marker_re.sub("", raw_line) if is_added else raw_line
+        if is_added:
+            has_added = True
+        hl = highlight(clean_line, lexer, formatter).rstrip("\r\n")
+        if not hl:
+            hl = "&nbsp;"
+        if is_added:
+            rendered_lines.append(
+                f'<span class="code-line code-line-added"><span class="line-marker">+</span>{hl}</span>'
+            )
+        else:
+            rendered_lines.append(
+                f'<span class="code-line"><span class="line-marker"> </span>{hl}</span>'
+            )
+    legend = (
+        '<span class="code-legend">שורות מודגשות בירוק (+) = תוספת לקובץ קיים</span>'
+        if has_added
+        else ""
+    )
+    body = "".join(rendered_lines)
+    return (
+        f'<div class="code-block" dir="ltr">'
+        f'<div class="code-header"><span class="code-lang">{lang.upper()}</span>{legend}</div>'
+        f'<pre class="highlight"><code>{body}</code></pre>'
+        f'</div>'
+    )
 
 def transform_callouts(html_text: str) -> str:
     """Converts GitHub-style alerts into attractive callout boxes."""
@@ -413,6 +445,36 @@ def generate_html_document(combined_md: str, project_info: dict, learning_dir: P
       font-weight: 700;
       color: #475569;
       font-family: 'Fira Code', monospace;
+    }}
+
+    .code-legend {{
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: #166534;
+      background: #dcfce7;
+      padding: 1px 7px;
+      border-radius: 999px;
+      direction: rtl;
+    }}
+
+    .code-line {{
+      display: block;
+      padding: 0 4px;
+    }}
+
+    .code-line-added {{
+      background: #dcfce7;
+      border-left: 3px solid #16a34a;
+      margin: 0 -14px;
+      padding: 0 14px 0 11px;
+    }}
+
+    .line-marker {{
+      display: inline-block;
+      width: 14px;
+      color: #15803d;
+      font-weight: 800;
+      user-select: none;
     }}
 
     pre.highlight {{
@@ -741,9 +803,10 @@ def main():
     else:
         combined_md = f"# ספר הלמידה – {project_info['app_name']}\n\n"
 
-    # Auto-include visual Architecture & UML Diagrams chapter if Learning/Diagrams/Architecture-Diagram-Prompts.md exists
+    # Auto-include visual Architecture & UML Diagrams chapter ONLY if no 00-Architecture-Overview guide exists
     diagrams_md = learning_dir / "Diagrams/Architecture-Diagram-Prompts.md"
-    if diagrams_md.is_file() and "Screen-Flow.png" not in combined_md and "Architecture-UML.png" not in combined_md:
+    has_arch_guide = (guides_dir / "00-Architecture-Overview.md").is_file()
+    if diagrams_md.is_file() and not has_arch_guide and "Screen-Flow.png" not in combined_md and "Architecture-UML.png" not in combined_md:
         diag_text = diagrams_md.read_text(encoding="utf-8", errors="ignore")
         combined_md += "\n\n---\n\n" + diag_text
 

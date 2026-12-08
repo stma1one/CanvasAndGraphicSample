@@ -32,7 +32,7 @@ if sys.platform == "win32":
     except Exception:
         pass
 
-DEFAULT_WATERMARK = "נוצר על ידי טל סימון tal.simon@gmail.com"
+DEFAULT_WATERMARK = "נכתב על ידי טל סימון tal.simon@gmail.com"
 
 
 def highlight_code(code: str, name: str, attrs: str) -> str:
@@ -426,6 +426,8 @@ def build_html(
   .table-wrap {{
     width: 100%;
     margin: 10px 0 14px 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }}
   table {{
     width: 100%;
@@ -434,8 +436,8 @@ def build_html(
     table-layout: auto;
     font-size: 8.5pt;
     background: #ffffff;
-    break-inside: auto;
-    page-break-inside: auto;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }}
   thead {{
     display: table-header-group;

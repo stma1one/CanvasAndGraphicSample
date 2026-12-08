@@ -27,6 +27,8 @@
 | **`SignatureDrawable`** | `Controls/` | **הצייר (`IDrawable`):** מצייר רקע לבן, קו חתימה מקווקו, ואז עובר בלולאה על כל `DrawingStroke` ומצייר אותו כ-`PathF` חלק. | מחובר ל-`SignatureCanvas.Drawable`. |
 | **`SignaturePage`** | `Views/` | **המסך:** מאזין ל-`StartInteraction`/`DragInteraction`/`EndInteraction` ומעביר רק `PointF` טהור אל ה-ViewModel. | מקבל `SignatureViewModel` ב-DI. |
 
+![תרשים זרימה שלב 2 — מגע אצבע ← שמירת משיכות ואימות ← ציור PathF וייצוא SVG](../Images/02-Signature-Sequence-Flow-overview.png)
+
 > [!TIP]
 > **תזרים עבודה מלא בזמן גרירת אצבע:**
 > 1. המשתמש מניח אצבע על `SignatureCanvas` -> מופעל `OnStartInteraction` ב-`SignaturePage.xaml.cs`.
@@ -43,6 +45,14 @@
 
 למה לא שומרים את כל הנקודות של המסך ברשימה אחת גדולה `List<PointF>`?
 כי אם המשתמש מרים את האצבע ומתחיל אות חדשה, רשימה אחת הייתה **מחברת בקו ישר** בין סוף האות הראשונה לתחילת האות השנייה! לכן כל משיכת אצבע מקבלת אובייקט `DrawingStroke` משלה עם הצבע והעובי שלה:
+
+#### טבלת תכונות ופעולות — `DrawingStroke`
+
+| שם | סוג | תפקיד והסבר |
+| :--- | :--- | :--- |
+| `StrokeColor` / `StrokeSize` | `Color` / `float` | נשמרים בזמן יצירת המשיכה כך ששינוי צבע בהמשך משפיע רק על קווים חדשים. |
+| `Points` | `IReadOnlyList<PointF>` | אוסף הנקודות המרכיבות את הקו (לקריאה בלבד). |
+| `TryAddPoint(PointF)` | `bool` | מסננת נקודות שצמודות מדי (פחות מ-`1.5px`) כדי לשמור על ביצועים חלקים. |
 
 ```csharp
 using Microsoft.Maui.Graphics;
@@ -84,14 +94,6 @@ public class DrawingStroke
     }
 }
 ```
-
-### טבלת תכונות ופעולות — `DrawingStroke`
-
-| שם | סוג | תפקיד והסבר |
-| :--- | :--- | :--- |
-| `StrokeColor` / `StrokeSize` | `Color` / `float` | נשמרים בזמן יצירת המשיכה כך ששינוי צבע בהמשך משפיע רק על קווים חדשים. |
-| `Points` | `IReadOnlyList<PointF>` | אוסף הנקודות המרכיבות את הקו (לקריאה בלבד). |
-| `TryAddPoint(PointF)` | `bool` | מסננת נקודות שצמודות מדי (פחות מ-`1.5px`) כדי לשמור על ביצועים חלקים. |
 
 > [!NOTE]
 > **מנגנוני שפה ומתמטיקה:**

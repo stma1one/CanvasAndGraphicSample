@@ -16,6 +16,8 @@
 שימו לב לרעיון הארכיטקטוני החשוב בשלב זה: בדף `GridAndChartsPage.xaml` יש **שני פקדי `GraphicsView` נפרדים** (`GridBoardCanvas` למעלה ו-`StatsChartCanvas` למטה), אבל שניהם קוראים נתונים מאותו `GridAndChartsViewModel` יחיד!
 בכל פעם שהמשתמש נוגע במשבצת בלוח ומתרחש מהלך (או ניצחון), ה-ViewModel מרים פעם אחת את `RedrawRequested` — והדף מפעיל `Invalidate()` על **שני** משטחי הציור יחד! כך הגרף מתעדכן בזמן אמת מיד עם הניצחון.
 
+![תרשים זרימה שלב 4 — לחיצה בלוח 3×3 ← מנוע משחק וסטטיסטיקה ← רענון שני Canvas יחד](../Images/04-Grid-Charts-Sequence-Flow-overview.png)
+
 ### מפת המחלקות החדשות בשלב 4 — מי אחראי על מה?
 
 | מחלקה / קובץ | שכבה (תיקייה) | מה היא מייצגת ולמה צריך אותה? | עם מי היא עובדת? |
@@ -61,6 +63,15 @@ public record GridMoveResult(
 ## 3. צעד 2 — מנוע הלוח ומיפוי המגע (`GridGameService`)
 
 **מיקום הקבצים:** `Services/IGridGameService.cs` ו-`Services/GridGameService.cs`
+
+### טבלת תכונות ופעולות — `GridGameService`
+
+| שם | סוג | תפקיד והסבר |
+| :--- | :--- | :--- |
+| `_board` | `char[,]` | מערך דו-ממדי `3x3` השומר `'X'`, `'O'` או `'\0'` (תא ריק). |
+| `MapPointToCell` | `(int Row, int Col)?` | ממירה קואורדינטת מגע (`PointF`) לאינדקס שורה ועמודה. |
+| `PlayMove(row, col)` | `GridMoveResult` | מבצעת מהלך, בודקת ניצחון/תיקו ומעדכנת מוני סטטיסטיקה. |
+| `BuildChartEntries()` | `IReadOnlyList<BarChartEntry>` | מחזירה 3 עמודות (`X Wins`, `O Wins`, `Draws`) לציור בגרף. |
 
 ### תת-בלוק 2.1: הנוסחה להמרת נקודת מגע `PointF` לתא `(Row, Col)`
 
@@ -128,15 +139,6 @@ public GridMoveResult PlayMove(int row, int col)
     return new GridMoveResult(true, null, false, null);
 }
 ```
-
-### טבלת תכונות ופעולות — `GridGameService`
-
-| שם | סוג | תפקיד והסבר |
-| :--- | :--- | :--- |
-| `_board` | `char[,]` | מערך דו-ממדי `3x3` השומר `'X'`, `'O'` או `'\0'` (תא ריק). |
-| `MapPointToCell` | `(int Row, int Col)?` | ממירה קואורדינטת מגע (`PointF`) לאינדקס שורה ועמודה. |
-| `PlayMove(row, col)` | `GridMoveResult` | מבצעת מהלך, בודקת ניצחון/תיקו ומעדכנת מוני סטטיסטיקה. |
-| `BuildChartEntries()` | `IReadOnlyList<BarChartEntry>` | מחזירה 3 עמודות (`X Wins`, `O Wins`, `Draws`) לציור בגרף. |
 
 ---
 

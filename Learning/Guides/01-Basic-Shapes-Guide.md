@@ -23,6 +23,8 @@
 | **`RectF dirtyRect`** | **מידות הבד בפיקסלים** | מלבן המכיל את `Width` ו-`Height` של משטח הציור. כך נחשב מיקומים **באופן יחסי** לכל גודל מסך. |
 | **`Invalidate()`** | **"צייר, תצייר מחדש!"** | ה-`GraphicsView` לא מצייר מחדש מעצמו כשהנתונים ב-ViewModel משתנים. בכל פעם שצבע או עובי קו משתנים — קוראים ל-`ShapesCanvas.Invalidate()`, וזה מפעיל שוב את `Draw(...)`. |
 
+![תרשים זרימה שלב 1 — לחיצה במסך ← ViewModel & Service ← Invalidate ו-Draw](../Images/01-Basic-Shapes-Sequence-Flow-overview.png)
+
 > [!TIP]
 > **איך הכול עובד יחד בזמן ריצה? (תזרים העבודה המלא)**
 > 1. המשתמש לוחץ על כפתור **"החלף פלטת צבעים"** ב-`BasicShapesPage.xaml`.
@@ -127,6 +129,14 @@ public record CanvasThemePalette(
 ### ב. מה זה `IShapePaletteService` ו-`ShapePaletteService`? (`Services/`)
 
 כדי שה-`ViewModel` לא יכיל רשימות צבעים קשיחות בתוכו וכדי שנוכל לבדוק את לוגיקת הגבלת עובי הקו ב-`xunit.v3`, אנו מפרידים את אספקת הפלטות והגבולות לשירות ייעודי:
+
+#### תכונות ופעולות — `ShapePaletteService`
+
+| שם | סוג | תפקיד והסבר |
+| :--- | :--- | :--- |
+| `MinStrokeSize` / `MaxStrokeSize` | `float` (`1f` / `10f`) | גבולות עובי הקו המותרים לציור על ה-`Canvas`. |
+| `GetPalettes()` | `IReadOnlyList<CanvasThemePalette>` | מחזירה את רשימת ערכות הצבעים המוכנות ("ים ותכלת", "שקיעה חמה", "יער וטבע"). |
+| `ClampStrokeSize(float)` | `float` | תוחמת כל עובי מבוקש לטווח החוקי `1..10` (`Math.Clamp`). |
 
 ```csharp
 using CanvasAndGraphicSample.Models;
